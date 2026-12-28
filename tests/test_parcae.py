@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import math
+import tempfile
 import unittest
 from pathlib import Path
-
-from multi_cpu_prototype.dist_runtime import run_gloo_experiment
 from parallel_des.des_validator import validate_single_step_des, validate_window_des
 from parallel_des.engine import analytical_1f1b_step_s, simulate_single_step_1f1b, simulate_window_des
 from parallel_des.fault_injector import build_gantt_120s_schedule
@@ -170,8 +170,12 @@ class TestParcaePlatform(unittest.TestCase):
         self.assertLess(hier.breakdown_pct["ALLREDUCE"], flat.breakdown_pct["ALLREDUCE"])
         self.assertGreater(hier.goodput_tok_per_s, flat.goodput_tok_per_s)
 
+    @unittest.skipIf(importlib.util.find_spec("torch") is None, "PyTorch not installed in this environment")
     def test_15_gloo_elastic_grad_accum_batch_invariance(self) -> None:
-        res = run_gloo_experiment("Parcae", elastic_grad_accum=True, port=29599, ckpt_dir="/tmp/parcae_test_ckpt")
+        from multi_cpu_prototype.dist_runtime import run_gloo_experiment
+
+        with tempfile.TemporaryDirectory(prefix="parcae_test_ckpt_") as ckpt_dir:
+            res = run_gloo_experiment("Parcae", elastic_grad_accum=True, port=29599, ckpt_dir=ckpt_dir)
         self.assertEqual(res["unique_global_batches"], [128])
         self.assertGreaterEqual(res["final_accuracy_pct"], 90.0)
 

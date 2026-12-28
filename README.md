@@ -30,6 +30,8 @@ Trong PowerShell tại thư mục dự án:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+# Tùy chọn nếu chạy nguyên mẫu 6-CPU PyTorch Gloo và bộ test đầy đủ:
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 .\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
 ```
 
