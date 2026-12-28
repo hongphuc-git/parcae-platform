@@ -1,0 +1,2143 @@
+{
+  "seeds": 20,
+  "total_runs": 2400,
+  "validator_errors": 0,
+  "slice_summaries": {
+    "HA_SP": {
+      "name": "HA_SP",
+      "num_intervals": 60,
+      "avg_gpus": 29.633333333333333,
+      "min_gpus": 23,
+      "max_gpus": 32,
+      "preemption_events": 6,
+      "preempted_gpus": 11,
+      "allocation_events": 5,
+      "allocated_gpus": 8
+    },
+    "HA_DP": {
+      "name": "HA_DP",
+      "num_intervals": 60,
+      "avg_gpus": 27.483333333333334,
+      "min_gpus": 20,
+      "max_gpus": 32,
+      "preemption_events": 9,
+      "preempted_gpus": 19,
+      "allocation_events": 7,
+      "allocated_gpus": 16
+    },
+    "LA_DP": {
+      "name": "LA_DP",
+      "num_intervals": 60,
+      "avg_gpus": 16.816666666666666,
+      "min_gpus": 11,
+      "max_gpus": 24,
+      "preemption_events": 8,
+      "preempted_gpus": 18,
+      "allocation_events": 12,
+      "allocated_gpus": 17
+    },
+    "LA_SP": {
+      "name": "LA_SP",
+      "num_intervals": 60,
+      "avg_gpus": 14.633333333333333,
+      "min_gpus": 14,
+      "max_gpus": 18,
+      "preemption_events": 3,
+      "preempted_gpus": 4,
+      "allocation_events": 0,
+      "allocated_gpus": 0
+    }
+  },
+  "results": {
+    "resnet152": {
+      "HA_SP": {
+        "On-Demand": {
+          "mean_goodput": 3133.148000000002,
+          "std_goodput": 4.547473508864641e-13,
+          "median_goodput": 3133.1480000000024,
+          "mean_cost_per_1m": 8.681364557307854,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 2425.730114386771,
+          "std_goodput": 10.940366691551072,
+          "median_goodput": 2417.8337827114733,
+          "mean_cost_per_1m": 3.1152077295846183,
+          "eff_gpu_pct": 84.73355619196366,
+          "breakdown_pct": {
+            "effective": 84.73355619196366,
+            "redundant": 0.0,
+            "reconfig": 2.6725810892388457,
+            "checkpoint": 9.21484554203375,
+            "unutilized": 3.3790171767637935
+          },
+          "mean_migrations": 8.65,
+          "mean_rollbacks": 5.65,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 1707.008817058042,
+          "std_goodput": 2.957632388972902,
+          "median_goodput": 1705.5292502630416,
+          "mean_cost_per_1m": 4.426762536354426,
+          "eff_gpu_pct": 76.856257616348,
+          "breakdown_pct": {
+            "effective": 76.856257616348,
+            "redundant": 16.870885818222728,
+            "reconfig": 1.7264571672290967,
+            "checkpoint": 0.0,
+            "unutilized": 4.546399398200222
+          },
+          "mean_migrations": 7.0,
+          "mean_rollbacks": 0.55,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 2656.6922765562676,
+          "std_goodput": 4.743901136240971,
+          "median_goodput": 2653.907994600804,
+          "mean_cost_per_1m": 2.9154349492934863,
+          "eff_gpu_pct": 92.94769441609549,
+          "breakdown_pct": {
+            "effective": 92.94769441609549,
+            "redundant": 0.0,
+            "reconfig": 2.6003335827570604,
+            "checkpoint": 0.0,
+            "unutilized": 4.45197200114742
+          },
+          "mean_migrations": 8.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 2685.1357230091953,
+          "std_goodput": 3.087193977479056,
+          "median_goodput": 2684.0623543292213,
+          "mean_cost_per_1m": 2.8845465910639367,
+          "eff_gpu_pct": 93.91399748833469,
+          "breakdown_pct": {
+            "effective": 93.91399748833469,
+            "redundant": 0.0,
+            "reconfig": 2.0173071717869107,
+            "checkpoint": 0.0,
+            "unutilized": 4.068695339878417
+          },
+          "mean_migrations": 7.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 2574.653429470989,
+          "std_goodput": 0.1190536524862182,
+          "median_goodput": 2574.7129562972323,
+          "mean_cost_per_1m": 3.008322913209584,
+          "eff_gpu_pct": 90.41790737705968,
+          "breakdown_pct": {
+            "effective": 90.41790737705968,
+            "redundant": 0.0,
+            "reconfig": 1.6884339885885418,
+            "checkpoint": 0.0,
+            "unutilized": 7.893658634351761
+          },
+          "mean_migrations": 8.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "HA_DP": {
+        "On-Demand": {
+          "mean_goodput": 3133.148000000002,
+          "std_goodput": 4.547473508864641e-13,
+          "median_goodput": 3133.1480000000024,
+          "mean_cost_per_1m": 8.681364557307854,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 2162.7765133688677,
+          "std_goodput": 13.945395951459194,
+          "median_goodput": 2150.209257000847,
+          "mean_cost_per_1m": 3.2405294420031248,
+          "eff_gpu_pct": 79.797895436721,
+          "breakdown_pct": {
+            "effective": 79.797895436721,
+            "redundant": 0.0,
+            "reconfig": 4.274479181322013,
+            "checkpoint": 11.975235637241285,
+            "unutilized": 3.952389744715697
+          },
+          "mean_migrations": 13.55,
+          "mean_rollbacks": 8.55,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 1522.496976945275,
+          "std_goodput": 4.3383042730482355,
+          "median_goodput": 1523.3141922252753,
+          "mean_cost_per_1m": 4.603166458809977,
+          "eff_gpu_pct": 77.15839034906007,
+          "breakdown_pct": {
+            "effective": 77.15839034906007,
+            "redundant": 16.937207637598544,
+            "reconfig": 2.508238427329694,
+            "checkpoint": 0.0,
+            "unutilized": 3.3961635860117223
+          },
+          "mean_migrations": 10.0,
+          "mean_rollbacks": 1.1,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 2460.415586748186,
+          "std_goodput": 3.5204235034533538,
+          "median_goodput": 2457.5744730679453,
+          "mean_cost_per_1m": 2.9251780296072085,
+          "eff_gpu_pct": 90.66780001240112,
+          "breakdown_pct": {
+            "effective": 90.66780001240112,
+            "redundant": 0.0,
+            "reconfig": 3.4813805399276765,
+            "checkpoint": 0.0,
+            "unutilized": 5.850819447671182
+          },
+          "mean_migrations": 13.55,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 2500.198651232796,
+          "std_goodput": 1.897936092416258,
+          "median_goodput": 2499.8287741422746,
+          "mean_cost_per_1m": 2.878628472425519,
+          "eff_gpu_pct": 90.69645979269355,
+          "breakdown_pct": {
+            "effective": 90.69645979269355,
+            "redundant": 0.0,
+            "reconfig": 2.7713711903270326,
+            "checkpoint": 0.0,
+            "unutilized": 6.532169016979408
+          },
+          "mean_migrations": 12.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 2331.586094061324,
+          "std_goodput": 4.429728091484409,
+          "median_goodput": 2333.6970621874107,
+          "mean_cost_per_1m": 3.086810675008655,
+          "eff_gpu_pct": 83.46664810108925,
+          "breakdown_pct": {
+            "effective": 83.46664810108925,
+            "redundant": 0.0,
+            "reconfig": 2.172746273010032,
+            "checkpoint": 0.0,
+            "unutilized": 14.360605625900707
+          },
+          "mean_migrations": 9.35,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_DP": {
+        "On-Demand": {
+          "mean_goodput": 3133.148000000002,
+          "std_goodput": 4.547473508864641e-13,
+          "median_goodput": 3133.1480000000024,
+          "mean_cost_per_1m": 8.681364557307854,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 1468.5453739206755,
+          "std_goodput": 3.5745427621993615,
+          "median_goodput": 1467.7253175696335,
+          "mean_cost_per_1m": 2.9200835262280003,
+          "eff_gpu_pct": 77.84074709625361,
+          "breakdown_pct": {
+            "effective": 77.84074709625361,
+            "redundant": 0.0,
+            "reconfig": 5.061400313842089,
+            "checkpoint": 10.074467319115183,
+            "unutilized": 7.023385270789171
+          },
+          "mean_migrations": 13.95,
+          "mean_rollbacks": 7.95,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 962.7870008688294,
+          "std_goodput": 4.50077395170706,
+          "median_goodput": 964.1138495921458,
+          "mean_cost_per_1m": 4.454093979787799,
+          "eff_gpu_pct": 72.20364272428147,
+          "breakdown_pct": {
+            "effective": 72.20364272428147,
+            "redundant": 15.849580110208134,
+            "reconfig": 2.847862183680212,
+            "checkpoint": 0.0,
+            "unutilized": 9.098914981830196
+          },
+          "mean_migrations": 10.55,
+          "mean_rollbacks": 1.5,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 1658.0762107959745,
+          "std_goodput": 1.04437562303766,
+          "median_goodput": 1657.8477134276789,
+          "mean_cost_per_1m": 2.7002019759173126,
+          "eff_gpu_pct": 87.51893324819622,
+          "breakdown_pct": {
+            "effective": 87.51893324819622,
+            "redundant": 0.0,
+            "reconfig": 3.8020988546976557,
+            "checkpoint": 0.0,
+            "unutilized": 8.678967897106165
+          },
+          "mean_migrations": 13.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 1680.4199909615568,
+          "std_goodput": 1.0443756230377241,
+          "median_goodput": 1680.1914935932614,
+          "mean_cost_per_1m": 2.664298590798729,
+          "eff_gpu_pct": 86.9933805480592,
+          "breakdown_pct": {
+            "effective": 86.9933805480592,
+            "redundant": 0.0,
+            "reconfig": 3.3154109329064734,
+            "checkpoint": 0.0,
+            "unutilized": 9.691208519034348
+          },
+          "mean_migrations": 12.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 1639.0028876215595,
+          "std_goodput": 1.507386202810539,
+          "median_goodput": 1638.6590775038017,
+          "mean_cost_per_1m": 2.731625853404254,
+          "eff_gpu_pct": 83.36938032837318,
+          "breakdown_pct": {
+            "effective": 83.36938032837318,
+            "redundant": 0.0,
+            "reconfig": 2.231077179622506,
+            "checkpoint": 0.0,
+            "unutilized": 14.399542492004311
+          },
+          "mean_migrations": 8.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_SP": {
+        "On-Demand": {
+          "mean_goodput": 3133.148000000002,
+          "std_goodput": 4.547473508864641e-13,
+          "median_goodput": 3133.1480000000024,
+          "mean_cost_per_1m": 8.681364557307854,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 1513.8921447893918,
+          "std_goodput": 5.735290170312442,
+          "median_goodput": 1511.9803813992876,
+          "mean_cost_per_1m": 2.464873758344229,
+          "eff_gpu_pct": 90.7922330674196,
+          "breakdown_pct": {
+            "effective": 90.7922330674196,
+            "redundant": 0.0,
+            "reconfig": 0.42319045558086577,
+            "checkpoint": 7.0508518623449765,
+            "unutilized": 1.733724614654518
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 2.9,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 901.0791007691383,
+          "std_goodput": 1.4782573957666387,
+          "median_goodput": 901.571853234394,
+          "mean_cost_per_1m": 4.141157068050961,
+          "eff_gpu_pct": 71.0044755753987,
+          "breakdown_pct": {
+            "effective": 71.0044755753987,
+            "redundant": 15.58634829703874,
+            "reconfig": 0.4757967577828397,
+            "checkpoint": 0.0,
+            "unutilized": 12.933379369779804
+          },
+          "mean_migrations": 1.1,
+          "mean_rollbacks": 0.1,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 1618.9475898112523,
+          "std_goodput": 1.6769115272921264,
+          "median_goodput": 1618.3903540831197,
+          "mean_cost_per_1m": 2.4215688686423764,
+          "eff_gpu_pct": 97.05250425439546,
+          "breakdown_pct": {
+            "effective": 97.05250425439546,
+            "redundant": 0.0,
+            "reconfig": 1.1767781013954421,
+            "checkpoint": 0.0,
+            "unutilized": 1.770717644209108
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 1620.9888325968063,
+          "std_goodput": 1.6343077550355058,
+          "median_goodput": 1620.5574541837896,
+          "mean_cost_per_1m": 2.4185193534776905,
+          "eff_gpu_pct": 98.93175846246874,
+          "breakdown_pct": {
+            "effective": 98.93175846246874,
+            "redundant": 0.0,
+            "reconfig": 0.8434218716238889,
+            "checkpoint": 0.0,
+            "unutilized": 0.22481966590736516
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 1593.1071164811335,
+          "std_goodput": 0.10645119207249099,
+          "median_goodput": 1593.1851241408397,
+          "mean_cost_per_1m": 2.460844513112927,
+          "eff_gpu_pct": 95.99942165488136,
+          "breakdown_pct": {
+            "effective": 95.99942165488136,
+            "redundant": 0.0,
+            "reconfig": 0.875679254101013,
+            "checkpoint": 0.0,
+            "unutilized": 3.1248990910176353
+          },
+          "mean_migrations": 3.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      }
+    },
+    "vgg19": {
+      "HA_SP": {
+        "On-Demand": {
+          "mean_goodput": 2191.9689999999982,
+          "std_goodput": 0.0,
+          "median_goodput": 2191.9689999999982,
+          "mean_cost_per_1m": 12.408934615407437,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 1667.7242253743275,
+          "std_goodput": 0.0,
+          "median_goodput": 1667.7242253743275,
+          "mean_cost_per_1m": 4.5310249050941955,
+          "eff_gpu_pct": 85.35882658222407,
+          "breakdown_pct": {
+            "effective": 85.35882658222407,
+            "redundant": 0.0,
+            "reconfig": 3.643780464941881,
+            "checkpoint": 10.182151693928885,
+            "unutilized": 0.8152412589051369
+          },
+          "mean_migrations": 9.0,
+          "mean_rollbacks": 6.0,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 829.6336210173891,
+          "std_goodput": 1.4232129818338717,
+          "median_goodput": 828.4845189373891,
+          "mean_cost_per_1m": 9.108264225112693,
+          "eff_gpu_pct": 75.46831721034866,
+          "breakdown_pct": {
+            "effective": 75.46831721034866,
+            "redundant": 16.566215973003377,
+            "reconfig": 3.5125140607424084,
+            "checkpoint": 0.0,
+            "unutilized": 4.452952755905511
+          },
+          "mean_migrations": 7.0,
+          "mean_rollbacks": 0.55,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 1819.8780710370888,
+          "std_goodput": 1.159998762944223,
+          "median_goodput": 1819.8978441091815,
+          "mean_cost_per_1m": 4.2559950326257034,
+          "eff_gpu_pct": 93.53971127157305,
+          "breakdown_pct": {
+            "effective": 93.53971127157305,
+            "redundant": 0.0,
+            "reconfig": 5.050245442083987,
+            "checkpoint": 0.0,
+            "unutilized": 1.4100432863429486
+          },
+          "mean_migrations": 9.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 1848.3846473710023,
+          "std_goodput": 1.1606716463700724,
+          "median_goodput": 1848.1876249737413,
+          "mean_cost_per_1m": 4.1903572124865756,
+          "eff_gpu_pct": 94.79697920174686,
+          "breakdown_pct": {
+            "effective": 94.79697920174686,
+            "redundant": 0.0,
+            "reconfig": 4.133085547544755,
+            "checkpoint": 0.0,
+            "unutilized": 1.0699352507083675
+          },
+          "mean_migrations": 8.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 1461.8169836349828,
+          "std_goodput": 3.3966376102075504,
+          "median_goodput": 1459.6884937967166,
+          "mean_cost_per_1m": 5.298495500628489,
+          "eff_gpu_pct": 72.60118855450865,
+          "breakdown_pct": {
+            "effective": 72.60118855450865,
+            "redundant": 0.0,
+            "reconfig": 1.6829963751061723,
+            "checkpoint": 0.0,
+            "unutilized": 25.715815070385172
+          },
+          "mean_migrations": 5.55,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "HA_DP": {
+        "On-Demand": {
+          "mean_goodput": 2191.9689999999982,
+          "std_goodput": 0.0,
+          "median_goodput": 2191.9689999999982,
+          "mean_cost_per_1m": 12.408934615407437,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 1470.9943351125294,
+          "std_goodput": 3.877284544495194,
+          "median_goodput": 1470.104825033329,
+          "mean_cost_per_1m": 4.764327094353208,
+          "eff_gpu_pct": 79.97535609936276,
+          "breakdown_pct": {
+            "effective": 79.97535609936276,
+            "redundant": 0.0,
+            "reconfig": 5.777071962805737,
+            "checkpoint": 12.654272943126974,
+            "unutilized": 1.593298994704513
+          },
+          "mean_migrations": 13.95,
+          "mean_rollbacks": 8.95,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 777.7359646085006,
+          "std_goodput": 2.213543836375357,
+          "median_goodput": 778.1073636551671,
+          "mean_cost_per_1m": 9.011164694007245,
+          "eff_gpu_pct": 75.10195512431783,
+          "breakdown_pct": {
+            "effective": 75.10195512431783,
+            "redundant": 16.485795027289274,
+            "reconfig": 5.111133009904996,
+            "checkpoint": 0.0,
+            "unutilized": 3.3011168384879737
+          },
+          "mean_migrations": 10.0,
+          "mean_rollbacks": 1.1,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 1661.7238392405284,
+          "std_goodput": 2.4940486134955373,
+          "median_goodput": 1661.279356193405,
+          "mean_cost_per_1m": 4.331137869461022,
+          "eff_gpu_pct": 90.42744826421396,
+          "breakdown_pct": {
+            "effective": 90.42744826421396,
+            "redundant": 0.0,
+            "reconfig": 6.612858956956298,
+            "checkpoint": 0.0,
+            "unutilized": 2.959692778829733
+          },
+          "mean_migrations": 12.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 1691.2255876176089,
+          "std_goodput": 2.112429178558749,
+          "median_goodput": 1690.7685326955298,
+          "mean_cost_per_1m": 4.25558253802353,
+          "eff_gpu_pct": 91.25396045682218,
+          "breakdown_pct": {
+            "effective": 91.25396045682218,
+            "redundant": 0.0,
+            "reconfig": 5.121475232028865,
+            "checkpoint": 0.0,
+            "unutilized": 3.624564311148936
+          },
+          "mean_migrations": 10.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 1488.368351799433,
+          "std_goodput": 2.8459104293181494,
+          "median_goodput": 1486.9631756918238,
+          "mean_cost_per_1m": 4.835607497809253,
+          "eff_gpu_pct": 76.00303362360863,
+          "breakdown_pct": {
+            "effective": 76.00303362360863,
+            "redundant": 0.0,
+            "reconfig": 3.164169451531541,
+            "checkpoint": 0.0,
+            "unutilized": 20.83279692485986
+          },
+          "mean_migrations": 8.7,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_DP": {
+        "On-Demand": {
+          "mean_goodput": 2191.9689999999982,
+          "std_goodput": 0.0,
+          "median_goodput": 2191.9689999999982,
+          "mean_cost_per_1m": 12.408934615407437,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 1023.899399049312,
+          "std_goodput": 3.2812374338722305,
+          "median_goodput": 1023.1466315554165,
+          "mean_cost_per_1m": 4.188198048148935,
+          "eff_gpu_pct": 77.01993818656541,
+          "breakdown_pct": {
+            "effective": 77.01993818656541,
+            "redundant": 0.0,
+            "reconfig": 6.9631565906838455,
+            "checkpoint": 10.877913199345,
+            "unutilized": 5.138992023405742
+          },
+          "mean_migrations": 14.95,
+          "mean_rollbacks": 7.95,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 504.49600099758027,
+          "std_goodput": 2.667720469784939,
+          "median_goodput": 505.3464738866664,
+          "mean_cost_per_1m": 8.50030527850638,
+          "eff_gpu_pct": 71.08996907829535,
+          "breakdown_pct": {
+            "effective": 71.08996907829535,
+            "redundant": 15.605115163528254,
+            "reconfig": 4.274481334654775,
+            "checkpoint": 0.0,
+            "unutilized": 9.030434423521642
+          },
+          "mean_migrations": 10.55,
+          "mean_rollbacks": 1.5,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 1176.1118673322303,
+          "std_goodput": 1.5087894724255446,
+          "median_goodput": 1175.7152818120808,
+          "mean_cost_per_1m": 3.806735022321211,
+          "eff_gpu_pct": 87.2153838439972,
+          "breakdown_pct": {
+            "effective": 87.2153838439972,
+            "redundant": 0.0,
+            "reconfig": 5.535956925570204,
+            "checkpoint": 0.0,
+            "unutilized": 7.2486592304325725
+          },
+          "mean_migrations": 13.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 1191.1589057587605,
+          "std_goodput": 1.508789472425527,
+          "median_goodput": 1190.7623202386112,
+          "mean_cost_per_1m": 3.7586471710220954,
+          "eff_gpu_pct": 87.8407989592015,
+          "breakdown_pct": {
+            "effective": 87.8407989592015,
+            "redundant": 0.0,
+            "reconfig": 4.488074102542947,
+            "checkpoint": 0.0,
+            "unutilized": 7.671126938255531
+          },
+          "mean_migrations": 11.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 1128.866440382149,
+          "std_goodput": 1.7406553273836103,
+          "median_goodput": 1128.0954454800794,
+          "mean_cost_per_1m": 3.9660577710562643,
+          "eff_gpu_pct": 77.64032430738324,
+          "breakdown_pct": {
+            "effective": 77.64032430738324,
+            "redundant": 0.0,
+            "reconfig": 2.2051809856016167,
+            "checkpoint": 0.0,
+            "unutilized": 20.154494707015118
+          },
+          "mean_migrations": 7.75,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_SP": {
+        "On-Demand": {
+          "mean_goodput": 2191.9689999999982,
+          "std_goodput": 0.0,
+          "median_goodput": 2191.9689999999982,
+          "mean_cost_per_1m": 12.408934615407437,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 1078.0717147894234,
+          "std_goodput": 4.440046880937553,
+          "median_goodput": 1076.5916991624442,
+          "mean_cost_per_1m": 3.461330592738116,
+          "eff_gpu_pct": 90.52862425854963,
+          "breakdown_pct": {
+            "effective": 90.52862425854963,
+            "redundant": 0.0,
+            "reconfig": 0.540375854214123,
+            "checkpoint": 7.21414845392297,
+            "unutilized": 1.7168514333132958
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 2.9,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 452.76203286489374,
+          "std_goodput": 0.9194079159833335,
+          "median_goodput": 453.06850217022156,
+          "mean_cost_per_1m": 8.241670458631637,
+          "eff_gpu_pct": 70.83179301442682,
+          "breakdown_pct": {
+            "effective": 70.83179301442682,
+            "redundant": 15.54844236902052,
+            "reconfig": 0.7197930903568717,
+            "checkpoint": 0.0,
+            "unutilized": 12.8999715261959
+          },
+          "mean_migrations": 1.1,
+          "mean_rollbacks": 0.1,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 1150.6530151555044,
+          "std_goodput": 1.593372005044194,
+          "median_goodput": 1150.2538397608037,
+          "mean_cost_per_1m": 3.4071056430556625,
+          "eff_gpu_pct": 96.61707001921576,
+          "breakdown_pct": {
+            "effective": 96.61707001921576,
+            "redundant": 0.0,
+            "reconfig": 1.6362878027888688,
+            "checkpoint": 0.0,
+            "unutilized": 1.746642177995368
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 1152.102001363904,
+          "std_goodput": 1.5098395459899046,
+          "median_goodput": 1151.7695620760087,
+          "mean_cost_per_1m": 3.402819886651873,
+          "eff_gpu_pct": 98.45006825611709,
+          "breakdown_pct": {
+            "effective": 98.45006825611709,
+            "redundant": 0.0,
+            "reconfig": 1.3313003847333136,
+            "checkpoint": 0.0,
+            "unutilized": 0.21863135914958237
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 1029.1198745609297,
+          "std_goodput": 0.22485305947354656,
+          "median_goodput": 1029.2478923131755,
+          "mean_cost_per_1m": 3.8094581331181816,
+          "eff_gpu_pct": 74.56725482910682,
+          "breakdown_pct": {
+            "effective": 74.56725482910682,
+            "redundant": 0.0,
+            "reconfig": 0.967673377692847,
+            "checkpoint": 0.0,
+            "unutilized": 24.465071793200323
+          },
+          "mean_migrations": 3.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      }
+    },
+    "bert": {
+      "HA_SP": {
+        "On-Demand": {
+          "mean_goodput": 284523.00800000026,
+          "std_goodput": 5.820766091346741e-11,
+          "median_goodput": 284523.0080000002,
+          "mean_cost_per_1m": 0.09559859566787646,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 240408.5918843005,
+          "std_goodput": 2.9103830456733704e-11,
+          "median_goodput": 240408.59188430052,
+          "mean_cost_per_1m": 0.031431904911437845,
+          "eff_gpu_pct": 87.95579845564913,
+          "breakdown_pct": {
+            "effective": 87.95579845564913,
+            "redundant": 0.0,
+            "reconfig": 1.6944750656167986,
+            "checkpoint": 9.777982306022146,
+            "unutilized": 0.5717441727119178
+          },
+          "mean_migrations": 8.0,
+          "mean_rollbacks": 6.0,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 164132.5338311494,
+          "std_goodput": 331.05519917789127,
+          "median_goodput": 164236.38994368576,
+          "mean_cost_per_1m": 0.04603920118100966,
+          "eff_gpu_pct": 72.58911396325459,
+          "breakdown_pct": {
+            "effective": 72.58911396325459,
+            "redundant": 15.9341957480315,
+            "reconfig": 1.0943253655793026,
+            "checkpoint": 0.0,
+            "unutilized": 10.382364923134604
+          },
+          "mean_migrations": 5.45,
+          "mean_rollbacks": 0.5,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 262376.6554696259,
+          "std_goodput": 218.51656940810378,
+          "median_goodput": 262252.8232328127,
+          "mean_cost_per_1m": 0.02952013486943409,
+          "eff_gpu_pct": 95.68470199012873,
+          "breakdown_pct": {
+            "effective": 95.68470199012873,
+            "redundant": 0.0,
+            "reconfig": 2.712097181594436,
+            "checkpoint": 0.0,
+            "unutilized": 1.603200828276832
+          },
+          "mean_migrations": 10.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 265852.4444463577,
+          "std_goodput": 198.23633928878405,
+          "median_goodput": 265821.3798298271,
+          "mean_cost_per_1m": 0.029134180829865332,
+          "eff_gpu_pct": 97.0952315910352,
+          "breakdown_pct": {
+            "effective": 97.0952315910352,
+            "redundant": 0.0,
+            "reconfig": 2.189910654146019,
+            "checkpoint": 0.0,
+            "unutilized": 0.7148577548187964
+          },
+          "mean_migrations": 8.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 260478.02073664503,
+          "std_goodput": 108.8223043292936,
+          "median_goodput": 260425.08408339674,
+          "mean_cost_per_1m": 0.02973529290167712,
+          "eff_gpu_pct": 92.4075396436357,
+          "breakdown_pct": {
+            "effective": 92.4075396436357,
+            "redundant": 0.0,
+            "reconfig": 1.1113445989690027,
+            "checkpoint": 0.0,
+            "unutilized": 6.481115757395273
+          },
+          "mean_migrations": 6.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "HA_DP": {
+        "On-Demand": {
+          "mean_goodput": 284523.00800000026,
+          "std_goodput": 5.820766091346741e-11,
+          "median_goodput": 284523.0080000002,
+          "mean_cost_per_1m": 0.09559859566787646,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 213428.97311328165,
+          "std_goodput": 627.8448648742917,
+          "median_goodput": 213284.9356228497,
+          "mean_cost_per_1m": 0.03283673166372081,
+          "eff_gpu_pct": 81.74770259754357,
+          "breakdown_pct": {
+            "effective": 81.74770259754357,
+            "redundant": 0.0,
+            "reconfig": 4.27243885182939,
+            "checkpoint": 12.295143519795552,
+            "unutilized": 1.6847150308314431
+          },
+          "mean_migrations": 14.95,
+          "mean_rollbacks": 8.95,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 153111.87846482245,
+          "std_goodput": 375.0899774885984,
+          "median_goodput": 153177.95921146608,
+          "mean_cost_per_1m": 0.045772360619861334,
+          "eff_gpu_pct": 71.68106364261169,
+          "breakdown_pct": {
+            "effective": 71.68106364261169,
+            "redundant": 15.734867628865992,
+            "reconfig": 2.0436692945219326,
+            "checkpoint": 0.0,
+            "unutilized": 10.5403994340004
+          },
+          "mean_migrations": 9.1,
+          "mean_rollbacks": 1.25,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 241721.31272878265,
+          "std_goodput": 412.7763096176023,
+          "median_goodput": 241608.17407162435,
+          "mean_cost_per_1m": 0.029774618228061343,
+          "eff_gpu_pct": 91.58827805771375,
+          "breakdown_pct": {
+            "effective": 91.58827805771375,
+            "redundant": 0.0,
+            "reconfig": 4.856714319161615,
+            "checkpoint": 0.0,
+            "unutilized": 3.5550076231246557
+          },
+          "mean_migrations": 18.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 247535.85170970485,
+          "std_goodput": 269.02696589265616,
+          "median_goodput": 247505.05313915567,
+          "mean_cost_per_1m": 0.02907517164106599,
+          "eff_gpu_pct": 93.13279969402197,
+          "breakdown_pct": {
+            "effective": 93.13279969402197,
+            "redundant": 0.0,
+            "reconfig": 2.8574675921491974,
+            "checkpoint": 0.0,
+            "unutilized": 4.009732713828829
+          },
+          "mean_migrations": 11.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 240639.80914688073,
+          "std_goodput": 188.3551693254227,
+          "median_goodput": 240605.98696541926,
+          "mean_cost_per_1m": 0.029908365195644264,
+          "eff_gpu_pct": 88.79007609287058,
+          "breakdown_pct": {
+            "effective": 88.79007609287058,
+            "redundant": 0.0,
+            "reconfig": 2.0221673551302835,
+            "checkpoint": 0.0,
+            "unutilized": 9.18775655199916
+          },
+          "mean_migrations": 9.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_DP": {
+        "On-Demand": {
+          "mean_goodput": 284523.00800000026,
+          "std_goodput": 5.820766091346741e-11,
+          "median_goodput": 284523.0080000002,
+          "mean_cost_per_1m": 0.09559859566787646,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 150775.83114931214,
+          "std_goodput": 430.2859635139143,
+          "median_goodput": 150677.11677921837,
+          "mean_cost_per_1m": 0.02844145832504798,
+          "eff_gpu_pct": 78.63120207401953,
+          "breakdown_pct": {
+            "effective": 78.63120207401953,
+            "redundant": 0.0,
+            "reconfig": 6.177479352494219,
+            "checkpoint": 10.851430857261326,
+            "unutilized": 4.339887716224955
+          },
+          "mean_migrations": 15.95,
+          "mean_rollbacks": 7.95,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 94009.25053353586,
+          "std_goodput": 480.23197174064074,
+          "median_goodput": 94128.84346485476,
+          "mean_cost_per_1m": 0.045616383016632955,
+          "eff_gpu_pct": 62.99769979517668,
+          "breakdown_pct": {
+            "effective": 62.99769979517668,
+            "redundant": 13.828763369672934,
+            "reconfig": 1.8705523620746616,
+            "checkpoint": 0.0,
+            "unutilized": 21.30298447307565
+          },
+          "mean_migrations": 6.9,
+          "mean_rollbacks": 1.45,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 166213.39089322186,
+          "std_goodput": 148.2326819671916,
+          "median_goodput": 166183.8043151793,
+          "mean_cost_per_1m": 0.026936111576714834,
+          "eff_gpu_pct": 85.91065644445169,
+          "breakdown_pct": {
+            "effective": 85.91065644445169,
+            "redundant": 0.0,
+            "reconfig": 4.910068777970801,
+            "checkpoint": 0.0,
+            "unutilized": 9.179274777577495
+          },
+          "mean_migrations": 17.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 175934.2121775956,
+          "std_goodput": 167.17108462581862,
+          "median_goodput": 175973.8374951885,
+          "mean_cost_per_1m": 0.025447824312501865,
+          "eff_gpu_pct": 90.73740376199348,
+          "breakdown_pct": {
+            "effective": 90.73740376199348,
+            "redundant": 0.0,
+            "reconfig": 3.190910428828592,
+            "checkpoint": 0.0,
+            "unutilized": 6.071685809177909
+          },
+          "mean_migrations": 11.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 164917.67018928047,
+          "std_goodput": 88.13793029419395,
+          "median_goodput": 164997.30960024218,
+          "mean_cost_per_1m": 0.02714772869796763,
+          "eff_gpu_pct": 82.68668595574985,
+          "breakdown_pct": {
+            "effective": 82.68668595574985,
+            "redundant": 0.0,
+            "reconfig": 2.0122214240985152,
+            "checkpoint": 0.0,
+            "unutilized": 15.30109262015162
+          },
+          "mean_migrations": 9.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_SP": {
+        "On-Demand": {
+          "mean_goodput": 284523.00800000026,
+          "std_goodput": 5.820766091346741e-11,
+          "median_goodput": 284523.0080000002,
+          "mean_cost_per_1m": 0.09559859566787646,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 159547.60960673162,
+          "std_goodput": 2.9103830456733704e-11,
+          "median_goodput": 159547.6096067316,
+          "mean_cost_per_1m": 0.023388003174712325,
+          "eff_gpu_pct": 90.88807865097448,
+          "breakdown_pct": {
+            "effective": 90.88807865097448,
+            "redundant": 0.0,
+            "reconfig": 0.31640091116173114,
+            "checkpoint": 7.2361430650468215,
+            "unutilized": 1.559377372817008
+          },
+          "mean_migrations": 3.0,
+          "mean_rollbacks": 3.0,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 72268.75531698053,
+          "std_goodput": 151.56339980799967,
+          "median_goodput": 72319.27645024986,
+          "mean_cost_per_1m": 0.051633883666149426,
+          "eff_gpu_pct": 52.76365898253597,
+          "breakdown_pct": {
+            "effective": 52.76365898253597,
+            "redundant": 11.582266605922543,
+            "reconfig": 0.4045888382687929,
+            "checkpoint": 0.0,
+            "unutilized": 35.24948557327259
+          },
+          "mean_migrations": 1.1,
+          "mean_rollbacks": 0.1,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 169227.29714397393,
+          "std_goodput": 6.546685265696832,
+          "median_goodput": 169228.3023633179,
+          "mean_cost_per_1m": 0.023166409680470283,
+          "eff_gpu_pct": 96.39531045057409,
+          "breakdown_pct": {
+            "effective": 96.39531045057409,
+            "redundant": 0.0,
+            "reconfig": 1.4914026116273864,
+            "checkpoint": 0.0,
+            "unutilized": 2.1132869377985095
+          },
+          "mean_migrations": 5.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 170902.11167837394,
+          "std_goodput": 6.546685265708338,
+          "median_goodput": 170903.1168977179,
+          "mean_cost_per_1m": 0.022939382411022825,
+          "eff_gpu_pct": 97.41080020000464,
+          "breakdown_pct": {
+            "effective": 97.41080020000464,
+            "redundant": 0.0,
+            "reconfig": 1.0352807437458376,
+            "checkpoint": 0.0,
+            "unutilized": 1.553919056249533
+          },
+          "mean_migrations": 3.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 157256.50164735797,
+          "std_goodput": 6.546685265696832,
+          "median_goodput": 157257.50686670197,
+          "mean_cost_per_1m": 0.024929900224249762,
+          "eff_gpu_pct": 86.87847499335341,
+          "breakdown_pct": {
+            "effective": 86.87847499335341,
+            "redundant": 0.0,
+            "reconfig": 0.8654988888936666,
+            "checkpoint": 0.0,
+            "unutilized": 12.25602611775295
+          },
+          "mean_migrations": 3.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      }
+    },
+    "gpt-1.5b": {
+      "HA_SP": {
+        "On-Demand": {
+          "mean_goodput": 44511.23199999998,
+          "std_goodput": 7.275957614183426e-12,
+          "median_goodput": 44511.23199999999,
+          "mean_cost_per_1m": 0.6110817152848075,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 36885.76665571669,
+          "std_goodput": 0.0,
+          "median_goodput": 36885.76665571669,
+          "mean_cost_per_1m": 0.20486221882089764,
+          "eff_gpu_pct": 85.9741483753225,
+          "breakdown_pct": {
+            "effective": 85.9741483753225,
+            "redundant": 0.0,
+            "reconfig": 3.5260153794227715,
+            "checkpoint": 9.526587315574316,
+            "unutilized": 0.9732489296804485
+          },
+          "mean_migrations": 8.0,
+          "mean_rollbacks": 6.0,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 26159.88801648214,
+          "std_goodput": 50.054569552358394,
+          "median_goodput": 26205.164078186117,
+          "mean_cost_per_1m": 0.28885932811901693,
+          "eff_gpu_pct": 61.30805401666324,
+          "breakdown_pct": {
+            "effective": 61.30805401666324,
+            "redundant": 13.457865515852909,
+            "reconfig": 3.044373025662758,
+            "checkpoint": 0.0,
+            "unutilized": 22.18970744182109
+          },
+          "mean_migrations": 4.45,
+          "mean_rollbacks": 0.45,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 38640.18082753003,
+          "std_goodput": 183.91760363984596,
+          "median_goodput": 38562.0164510638,
+          "mean_cost_per_1m": 0.20045357552632304,
+          "eff_gpu_pct": 88.7427037480136,
+          "breakdown_pct": {
+            "effective": 88.7427037480136,
+            "redundant": 0.0,
+            "reconfig": 6.734635583443625,
+            "checkpoint": 0.0,
+            "unutilized": 4.522660668542762
+          },
+          "mean_migrations": 8.75,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 40020.552204362975,
+          "std_goodput": 2.5010387616472145,
+          "median_goodput": 40021.38588395019,
+          "mean_cost_per_1m": 0.19353528356110544,
+          "eff_gpu_pct": 89.54279666218582,
+          "breakdown_pct": {
+            "effective": 89.54279666218582,
+            "redundant": 0.0,
+            "reconfig": 4.88580797568967,
+            "checkpoint": 0.0,
+            "unutilized": 5.571395362124507
+          },
+          "mean_migrations": 8.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 35904.089266139,
+          "std_goodput": 176.78850762109025,
+          "median_goodput": 35814.60432042513,
+          "mean_cost_per_1m": 0.2157296548919682,
+          "eff_gpu_pct": 71.17704748402089,
+          "breakdown_pct": {
+            "effective": 71.17704748402089,
+            "redundant": 0.0,
+            "reconfig": 2.5628427497736586,
+            "checkpoint": 0.0,
+            "unutilized": 26.260109766205428
+          },
+          "mean_migrations": 5.15,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "HA_DP": {
+        "On-Demand": {
+          "mean_goodput": 44511.23199999998,
+          "std_goodput": 7.275957614183426e-12,
+          "median_goodput": 44511.23199999999,
+          "mean_cost_per_1m": 0.6110817152848075,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 32587.634584291,
+          "std_goodput": 60.22593648346341,
+          "median_goodput": 32573.817806874595,
+          "mean_cost_per_1m": 0.21505929611817334,
+          "eff_gpu_pct": 78.03632122240607,
+          "breakdown_pct": {
+            "effective": 78.03632122240607,
+            "redundant": 0.0,
+            "reconfig": 8.223230441726624,
+            "checkpoint": 11.492713617045418,
+            "unutilized": 2.247734718821922
+          },
+          "mean_migrations": 14.95,
+          "mean_rollbacks": 8.95,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 24761.536817156153,
+          "std_goodput": 69.98206527286119,
+          "median_goodput": 24771.532362977505,
+          "mean_cost_per_1m": 0.28303194913353186,
+          "eff_gpu_pct": 61.374583604980806,
+          "breakdown_pct": {
+            "effective": 61.374583604980806,
+            "redundant": 13.47246957182506,
+            "reconfig": 4.043840590462936,
+            "checkpoint": 0.0,
+            "unutilized": 21.109106232731186
+          },
+          "mean_migrations": 5.65,
+          "mean_rollbacks": 1.2,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 35269.889903980875,
+          "std_goodput": 77.59126632227805,
+          "median_goodput": 35276.99646885187,
+          "mean_cost_per_1m": 0.20405999398638724,
+          "eff_gpu_pct": 82.33102609944213,
+          "breakdown_pct": {
+            "effective": 82.33102609944213,
+            "redundant": 0.0,
+            "reconfig": 10.116704083037314,
+            "checkpoint": 0.0,
+            "unutilized": 7.552269817520548
+          },
+          "mean_migrations": 14.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 37545.43036808963,
+          "std_goodput": 7.457722587389646,
+          "median_goodput": 37546.13231436643,
+          "mean_cost_per_1m": 0.19169148155553248,
+          "eff_gpu_pct": 88.00861609092388,
+          "breakdown_pct": {
+            "effective": 88.00861609092388,
+            "redundant": 0.0,
+            "reconfig": 6.486361825742705,
+            "checkpoint": 0.0,
+            "unutilized": 5.505022083333425
+          },
+          "mean_migrations": 10.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 34215.629663003056,
+          "std_goodput": 86.45672102998164,
+          "median_goodput": 34231.4168747324,
+          "mean_cost_per_1m": 0.21034787339098085,
+          "eff_gpu_pct": 75.10370400010436,
+          "breakdown_pct": {
+            "effective": 75.10370400010436,
+            "redundant": 0.0,
+            "reconfig": 4.115921229701672,
+            "checkpoint": 0.0,
+            "unutilized": 20.78037477019396
+          },
+          "mean_migrations": 9.25,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_DP": {
+        "On-Demand": {
+          "mean_goodput": 44511.23199999998,
+          "std_goodput": 7.275957614183426e-12,
+          "median_goodput": 44511.23199999999,
+          "mean_cost_per_1m": 0.6110817152848075,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 23963.18972591097,
+          "std_goodput": 3.637978807091713e-12,
+          "median_goodput": 23963.189725910972,
+          "mean_cost_per_1m": 0.1789515523203988,
+          "eff_gpu_pct": 76.84544031743872,
+          "breakdown_pct": {
+            "effective": 76.84544031743872,
+            "redundant": 0.0,
+            "reconfig": 11.987883330238418,
+            "checkpoint": 10.047240315324194,
+            "unutilized": 1.119436036998617
+          },
+          "mean_migrations": 18.0,
+          "mean_rollbacks": 8.0,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 11787.086058766163,
+          "std_goodput": 80.96102832680518,
+          "median_goodput": 11782.055385243497,
+          "mean_cost_per_1m": 0.36382634608094255,
+          "eff_gpu_pct": 43.50624375099643,
+          "breakdown_pct": {
+            "effective": 43.50624375099643,
+            "redundant": 9.550151067291905,
+            "reconfig": 2.682183134724483,
+            "checkpoint": 0.0,
+            "unutilized": 44.26142204698721
+          },
+          "mean_migrations": 2.95,
+          "mean_rollbacks": 0.95,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 24745.40233306541,
+          "std_goodput": 99.85492358743416,
+          "median_goodput": 24704.11531583411,
+          "mean_cost_per_1m": 0.18093104847679373,
+          "eff_gpu_pct": 76.41923307310313,
+          "breakdown_pct": {
+            "effective": 76.41923307310313,
+            "redundant": 0.0,
+            "reconfig": 10.985865722963197,
+            "checkpoint": 0.0,
+            "unutilized": 12.594901203933684
+          },
+          "mean_migrations": 18.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 27986.025567429344,
+          "std_goodput": 99.28580235915473,
+          "median_goodput": 27923.6446290329,
+          "mean_cost_per_1m": 0.15997966826361437,
+          "eff_gpu_pct": 87.54150955431865,
+          "breakdown_pct": {
+            "effective": 87.54150955431865,
+            "redundant": 0.0,
+            "reconfig": 7.080484317169952,
+            "checkpoint": 0.0,
+            "unutilized": 5.3780061285114025
+          },
+          "mean_migrations": 10.7,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 26534.27737413437,
+          "std_goodput": 32.90765712919105,
+          "median_goodput": 26533.625088020883,
+          "mean_cost_per_1m": 0.16873064645374053,
+          "eff_gpu_pct": 82.86454990246759,
+          "breakdown_pct": {
+            "effective": 82.86454990246759,
+            "redundant": 0.0,
+            "reconfig": 3.2929783371315615,
+            "checkpoint": 0.0,
+            "unutilized": 13.842471760400828
+          },
+          "mean_migrations": 8.6,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_SP": {
+        "On-Demand": {
+          "mean_goodput": 44511.23199999998,
+          "std_goodput": 7.275957614183426e-12,
+          "median_goodput": 44511.23199999999,
+          "mean_cost_per_1m": 0.6110817152848075,
+          "eff_gpu_pct": 100.0,
+          "breakdown_pct": {
+            "effective": 100.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 0.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 27233.299716851085,
+          "std_goodput": 96.84893442418871,
+          "median_goodput": 27201.016738709688,
+          "mean_cost_per_1m": 0.13702146961633152,
+          "eff_gpu_pct": 91.9304336920723,
+          "breakdown_pct": {
+            "effective": 91.9304336920723,
+            "redundant": 0.0,
+            "reconfig": 0.8436155623801153,
+            "checkpoint": 7.060830048087154,
+            "unutilized": 0.16512069746048536
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 2.9,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 3715.969775520264,
+          "std_goodput": 30.184041135985947,
+          "median_goodput": 3726.0311225655933,
+          "mean_cost_per_1m": 1.0042470463249837,
+          "eff_gpu_pct": 15.76209561293818,
+          "breakdown_pct": {
+            "effective": 15.76209561293818,
+            "redundant": 3.459972207718138,
+            "reconfig": 0.9199208485122071,
+            "checkpoint": 0.0,
+            "unutilized": 79.8580113308315
+          },
+          "mean_migrations": 0.1,
+          "mean_rollbacks": 0.1,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 28183.03287076846,
+          "std_goodput": 61.222567252747204,
+          "median_goodput": 28165.05594270665,
+          "mean_cost_per_1m": 0.13910523048448634,
+          "eff_gpu_pct": 94.86571938228018,
+          "breakdown_pct": {
+            "effective": 94.86571938228018,
+            "redundant": 0.0,
+            "reconfig": 3.5127102594927084,
+            "checkpoint": 0.0,
+            "unutilized": 1.6215703582271266
+          },
+          "mean_migrations": 4.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 28856.819528958684,
+          "std_goodput": 61.22256725274568,
+          "median_goodput": 28838.84260089688,
+          "mean_cost_per_1m": 0.13585719079977965,
+          "eff_gpu_pct": 97.4268921233584,
+          "breakdown_pct": {
+            "effective": 97.4268921233584,
+            "redundant": 0.0,
+            "reconfig": 2.3715060074046286,
+            "checkpoint": 0.0,
+            "unutilized": 0.20160186923699785
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 26360.404662853805,
+          "std_goodput": 14.93087621176029,
+          "median_goodput": 26363.53122651504,
+          "mean_cost_per_1m": 0.14872268448707654,
+          "eff_gpu_pct": 98.07355506057102,
+          "breakdown_pct": {
+            "effective": 98.07355506057102,
+            "redundant": 0.0,
+            "reconfig": 1.711065474567163,
+            "checkpoint": 0.0,
+            "unutilized": 0.21537946486181908
+          },
+          "mean_migrations": 2.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      }
+    },
+    "gpt-6.7b": {
+      "HA_SP": {
+        "On-Demand": {
+          "mean_goodput": 12637.183999999987,
+          "std_goodput": 1.8189894035458565e-12,
+          "median_goodput": 12637.183999999988,
+          "mean_cost_per_1m": 2.1523782513572653,
+          "eff_gpu_pct": 81.25,
+          "breakdown_pct": {
+            "effective": 81.25,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 18.75
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 10773.056515249868,
+          "std_goodput": 101.13253240798899,
+          "median_goodput": 10764.510704744325,
+          "mean_cost_per_1m": 0.7014866264849796,
+          "eff_gpu_pct": 74.47766093740682,
+          "breakdown_pct": {
+            "effective": 74.47766093740682,
+            "redundant": 0.0,
+            "reconfig": 0.931029246344207,
+            "checkpoint": 9.067299953311096,
+            "unutilized": 15.524009862937854
+          },
+          "mean_migrations": 5.2,
+          "mean_rollbacks": 5.2,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 9682.534399999993,
+          "std_goodput": 1.8189894035458565e-12,
+          "median_goodput": 9682.534399999991,
+          "mean_cost_per_1m": 0.7804258356159324,
+          "eff_gpu_pct": 0.0,
+          "breakdown_pct": {
+            "effective": 0.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 100.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 11300.093799180624,
+          "std_goodput": 118.78931994024151,
+          "median_goodput": 11280.001638942409,
+          "mean_cost_per_1m": 0.685502188047754,
+          "eff_gpu_pct": 76.66603945892442,
+          "breakdown_pct": {
+            "effective": 76.66603945892442,
+            "redundant": 0.0,
+            "reconfig": 5.675198539806932,
+            "checkpoint": 0.0,
+            "unutilized": 17.658762001268663
+          },
+          "mean_migrations": 5.2,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 11379.442000178351,
+          "std_goodput": 150.48856853276263,
+          "median_goodput": 11373.881991407905,
+          "mean_cost_per_1m": 0.680765180136742,
+          "eff_gpu_pct": 77.33262940973513,
+          "breakdown_pct": {
+            "effective": 77.33262940973513,
+            "redundant": 0.0,
+            "reconfig": 4.588022331594496,
+            "checkpoint": 0.0,
+            "unutilized": 18.07934825867038
+          },
+          "mean_migrations": 4.1,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 8882.077960369134,
+          "std_goodput": 47.103211063797254,
+          "median_goodput": 8863.602560956277,
+          "mean_cost_per_1m": 0.8720489113485252,
+          "eff_gpu_pct": 53.038546566343676,
+          "breakdown_pct": {
+            "effective": 53.038546566343676,
+            "redundant": 0.0,
+            "reconfig": 2.576856804589261,
+            "checkpoint": 0.0,
+            "unutilized": 44.38459662906706
+          },
+          "mean_migrations": 3.6,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "HA_DP": {
+        "On-Demand": {
+          "mean_goodput": 12637.183999999987,
+          "std_goodput": 1.8189894035458565e-12,
+          "median_goodput": 12637.183999999988,
+          "mean_cost_per_1m": 2.1523782513572653,
+          "eff_gpu_pct": 81.25,
+          "breakdown_pct": {
+            "effective": 81.25,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 18.75
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 9305.77477982437,
+          "std_goodput": 116.42127411554894,
+          "median_goodput": 9294.792897392936,
+          "mean_cost_per_1m": 0.7532231452012315,
+          "eff_gpu_pct": 69.05122145247908,
+          "breakdown_pct": {
+            "effective": 69.05122145247908,
+            "redundant": 0.0,
+            "reconfig": 3.950673135233475,
+            "checkpoint": 12.195920009306347,
+            "unutilized": 14.802185402981094
+          },
+          "mean_migrations": 10.15,
+          "mean_rollbacks": 8.15,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 7675.712853333328,
+          "std_goodput": 0.0,
+          "median_goodput": 7675.712853333328,
+          "mean_cost_per_1m": 0.9130422325473694,
+          "eff_gpu_pct": 0.0,
+          "breakdown_pct": {
+            "effective": 0.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 100.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 9455.92870202584,
+          "std_goodput": 98.9585202564451,
+          "median_goodput": 9431.242203010046,
+          "mean_cost_per_1m": 0.7612064484703862,
+          "eff_gpu_pct": 65.76977313151849,
+          "breakdown_pct": {
+            "effective": 65.76977313151849,
+            "redundant": 0.0,
+            "reconfig": 13.022667398039731,
+            "checkpoint": 0.0,
+            "unutilized": 21.20755947044178
+          },
+          "mean_migrations": 10.75,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 9727.995582082729,
+          "std_goodput": 98.9585202564451,
+          "median_goodput": 9703.309083066935,
+          "mean_cost_per_1m": 0.7399131135082154,
+          "eff_gpu_pct": 68.63196415638203,
+          "breakdown_pct": {
+            "effective": 68.63196415638203,
+            "redundant": 0.0,
+            "reconfig": 12.168732722390974,
+            "checkpoint": 0.0,
+            "unutilized": 19.19930312122698
+          },
+          "mean_migrations": 9.75,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 8215.428656072392,
+          "std_goodput": 64.12554040358262,
+          "median_goodput": 8208.50038129257,
+          "mean_cost_per_1m": 0.8761046512517817,
+          "eff_gpu_pct": 50.919300767896665,
+          "breakdown_pct": {
+            "effective": 50.919300767896665,
+            "redundant": 0.0,
+            "reconfig": 4.313198306488399,
+            "checkpoint": 0.0,
+            "unutilized": 44.76750092561494
+          },
+          "mean_migrations": 6.35,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_DP": {
+        "On-Demand": {
+          "mean_goodput": 12637.183999999987,
+          "std_goodput": 1.8189894035458565e-12,
+          "median_goodput": 12637.183999999988,
+          "mean_cost_per_1m": 2.1523782513572653,
+          "eff_gpu_pct": 81.25,
+          "breakdown_pct": {
+            "effective": 81.25,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 18.75
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 6260.088734631981,
+          "std_goodput": 9.094947017729282e-13,
+          "median_goodput": 6260.088734631982,
+          "mean_cost_per_1m": 0.6850142516793091,
+          "eff_gpu_pct": 68.62848932158319,
+          "breakdown_pct": {
+            "effective": 68.62848932158319,
+            "redundant": 0.0,
+            "reconfig": 8.449359101420546,
+            "checkpoint": 10.497324930013553,
+            "unutilized": 12.424826646982712
+          },
+          "mean_migrations": 13.0,
+          "mean_rollbacks": 7.0,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 715.8306133333334,
+          "std_goodput": 0.0,
+          "median_goodput": 715.8306133333334,
+          "mean_cost_per_1m": 5.990593193592763,
+          "eff_gpu_pct": 0.0,
+          "breakdown_pct": {
+            "effective": 0.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 100.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 3430.4146678381753,
+          "std_goodput": 25.376718203755132,
+          "median_goodput": 3439.655239041096,
+          "mean_cost_per_1m": 1.3052019772970318,
+          "eff_gpu_pct": 37.6192772864553,
+          "breakdown_pct": {
+            "effective": 37.6192772864553,
+            "redundant": 0.0,
+            "reconfig": 53.76147335666613,
+            "checkpoint": 0.0,
+            "unutilized": 8.619249356878539
+          },
+          "mean_migrations": 34.95,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 3482.3997345048424,
+          "std_goodput": 25.376718203755132,
+          "median_goodput": 3491.640305707763,
+          "mean_cost_per_1m": 1.2857159093965096,
+          "eff_gpu_pct": 38.41214150845728,
+          "breakdown_pct": {
+            "effective": 38.41214150845728,
+            "redundant": 0.0,
+            "reconfig": 53.76147335666613,
+            "checkpoint": 0.0,
+            "unutilized": 7.826385134876557
+          },
+          "mean_migrations": 36.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 3536.7904500667937,
+          "std_goodput": 10.843846652201648,
+          "median_goodput": 3534.3027010291,
+          "mean_cost_per_1m": 1.26588796066537,
+          "eff_gpu_pct": 39.86037062761289,
+          "breakdown_pct": {
+            "effective": 39.86037062761289,
+            "redundant": 0.0,
+            "reconfig": 50.73428704319589,
+            "checkpoint": 0.0,
+            "unutilized": 9.405342329191205
+          },
+          "mean_migrations": 35.9,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      },
+      "LA_SP": {
+        "On-Demand": {
+          "mean_goodput": 12637.183999999987,
+          "std_goodput": 1.8189894035458565e-12,
+          "median_goodput": 12637.183999999988,
+          "mean_cost_per_1m": 2.1523782513572653,
+          "eff_gpu_pct": 81.25,
+          "breakdown_pct": {
+            "effective": 81.25,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 18.75
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Varuna": {
+          "mean_goodput": 7406.738466195295,
+          "std_goodput": 31.49369226046126,
+          "median_goodput": 7393.5084691818465,
+          "mean_cost_per_1m": 0.5038070299385036,
+          "eff_gpu_pct": 84.95143944812109,
+          "breakdown_pct": {
+            "effective": 84.95143944812109,
+            "redundant": 0.0,
+            "reconfig": 1.12995444191344,
+            "checkpoint": 6.858503375917273,
+            "unutilized": 7.06010273404819
+          },
+          "mean_migrations": 2.85,
+          "mean_rollbacks": 2.85,
+          "n_runs": 20
+        },
+        "Bamboo": {
+          "mean_goodput": 0.0,
+          "std_goodput": 0.0,
+          "median_goodput": 0.0,
+          "mean_cost_per_1m": null,
+          "eff_gpu_pct": 0.0,
+          "breakdown_pct": {
+            "effective": 0.0,
+            "redundant": 0.0,
+            "reconfig": 0.0,
+            "checkpoint": 0.0,
+            "unutilized": 100.0
+          },
+          "mean_migrations": 0.0,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Proactive": {
+          "mean_goodput": 7824.175679663039,
+          "std_goodput": 16.492592824460406,
+          "median_goodput": 7817.247404883217,
+          "mean_cost_per_1m": 0.5010631658917825,
+          "eff_gpu_pct": 89.73383989475997,
+          "breakdown_pct": {
+            "effective": 89.73383989475997,
+            "redundant": 0.0,
+            "reconfig": 3.132181440687838,
+            "checkpoint": 0.0,
+            "unutilized": 7.133978664552188
+          },
+          "mean_migrations": 2.85,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Ideal": {
+          "mean_goodput": 7767.951787167578,
+          "std_goodput": 37.501461416422835,
+          "median_goodput": 7779.010364827389,
+          "mean_cost_per_1m": 0.5046993408257973,
+          "eff_gpu_pct": 79.82517311330733,
+          "breakdown_pct": {
+            "effective": 79.82517311330733,
+            "redundant": 0.0,
+            "reconfig": 2.9518280241778654,
+            "checkpoint": 0.0,
+            "unutilized": 17.222998862514793
+          },
+          "mean_migrations": 2.2,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        },
+        "Parcae-Reactive": {
+          "mean_goodput": 7824.175679663039,
+          "std_goodput": 16.492592824460406,
+          "median_goodput": 7817.247404883217,
+          "mean_cost_per_1m": 0.5010631658917825,
+          "eff_gpu_pct": 89.73383989475997,
+          "breakdown_pct": {
+            "effective": 89.73383989475997,
+            "redundant": 0.0,
+            "reconfig": 3.132181440687838,
+            "checkpoint": 0.0,
+            "unutilized": 7.133978664552188
+          },
+          "mean_migrations": 2.85,
+          "mean_rollbacks": 0.0,
+          "n_runs": 20
+        }
+      }
+    }
+  }
+}

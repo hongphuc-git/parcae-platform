@@ -1,0 +1,231 @@
+{
+  "model": "gpt-1.5b",
+  "trace": "HA_DP",
+  "seeds": 10,
+  "validator_errors": 0,
+  "parcae_proactive_ref": {
+    "mean_goodput": 35282.87202696038,
+    "std_goodput": 98.78357230675891,
+    "median_goodput": 35251.25538040252,
+    "mean_cost_per_1m": 0.20398551846528462,
+    "eff_gpu_pct": 82.36013639250626,
+    "breakdown_pct": {
+      "effective": 82.36013639250626,
+      "redundant": 0.0,
+      "reconfig": 10.09154319151909,
+      "checkpoint": 0.0,
+      "unutilized": 7.548320415974656
+    },
+    "mean_migrations": 14.9,
+    "mean_rollbacks": 0.0,
+    "n_runs": 10
+  },
+  "varuna_ckpt_cadence_s": {
+    "20": {
+      "mean_goodput": 30873.839778306825,
+      "std_goodput": 57.36271419978293,
+      "median_goodput": 30854.718873573558,
+      "mean_cost_per_1m": 0.22699716407215628,
+      "eff_gpu_pct": 73.72762507324363,
+      "breakdown_pct": {
+        "effective": 73.72762507324363,
+        "redundant": 0.0,
+        "reconfig": 8.223230441726626,
+        "checkpoint": 15.73410287633892,
+        "unutilized": 2.315041608690818
+      },
+      "mean_migrations": 14.9,
+      "mean_rollbacks": 8.9,
+      "n_runs": 10
+    },
+    "40": {
+      "mean_goodput": 31820.732781858336,
+      "std_goodput": 176.33929780995675,
+      "median_goodput": 31761.953015921677,
+      "mean_cost_per_1m": 0.2202482935471839,
+      "eff_gpu_pct": 76.17368527736664,
+      "breakdown_pct": {
+        "effective": 76.17368527736664,
+        "redundant": 0.0,
+        "reconfig": 8.223230441726626,
+        "checkpoint": 13.362774444668263,
+        "unutilized": 2.2403098362384553
+      },
+      "mean_migrations": 14.9,
+      "mean_rollbacks": 8.9,
+      "n_runs": 10
+    },
+    "60": {
+      "mean_goodput": 32601.451361707383,
+      "std_goodput": 82.9006644983736,
+      "median_goodput": 32573.817806874595,
+      "mean_cost_per_1m": 0.21496880409818958,
+      "eff_gpu_pct": 78.06192576274779,
+      "breakdown_pct": {
+        "effective": 78.06192576274779,
+        "redundant": 0.0,
+        "reconfig": 8.223230441726626,
+        "checkpoint": 11.465281375175856,
+        "unutilized": 2.24956242034971
+      },
+      "mean_migrations": 14.9,
+      "mean_rollbacks": 8.9,
+      "n_runs": 10
+    },
+    "90": {
+      "mean_goodput": 31117.130646915408,
+      "std_goodput": 422.329655482517,
+      "median_goodput": 30976.3540950879,
+      "mean_cost_per_1m": 0.22526164678300073,
+      "eff_gpu_pct": 74.85355683764914,
+      "breakdown_pct": {
+        "effective": 74.85355683764914,
+        "redundant": 0.0,
+        "reconfig": 8.744165150274117,
+        "checkpoint": 14.333310318357539,
+        "unutilized": 2.0689676937192085
+      },
+      "mean_migrations": 14.9,
+      "mean_rollbacks": 8.9,
+      "n_runs": 10
+    },
+    "120": {
+      "mean_goodput": 29965.656193009007,
+      "std_goodput": 314.12183742272686,
+      "median_goodput": 29860.948913868095,
+      "mean_cost_per_1m": 0.23390107702757215,
+      "eff_gpu_pct": 72.14232585500375,
+      "breakdown_pct": {
+        "effective": 72.14232585500375,
+        "redundant": 0.0,
+        "reconfig": 11.063789224751684,
+        "checkpoint": 14.915608500697724,
+        "unutilized": 1.8782764195468171
+      },
+      "mean_migrations": 14.9,
+      "mean_rollbacks": 8.9,
+      "n_runs": 10
+    }
+  },
+  "bamboo_redundant_overhead_pct": {
+    "10": {
+      "mean_goodput": 27176.286037295307,
+      "std_goodput": 63.606910108113276,
+      "median_goodput": 27188.26722765825,
+      "mean_cost_per_1m": 0.2578824929090092,
+      "eff_gpu_pct": 67.36006573750564,
+      "breakdown_pct": {
+        "effective": 67.36006573750564,
+        "redundant": 7.484451748611738,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    },
+    "15": {
+      "mean_goodput": 25666.49236855667,
+      "std_goodput": 60.073192879886655,
+      "median_goodput": 25677.807937232785,
+      "mean_cost_per_1m": 0.27305205131542165,
+      "eff_gpu_pct": 63.61783986319978,
+      "breakdown_pct": {
+        "effective": 63.61783986319978,
+        "redundant": 11.226677622917606,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    },
+    "20": {
+      "mean_goodput": 24156.69869981803,
+      "std_goodput": 56.53947565165492,
+      "median_goodput": 24167.34864680731,
+      "mean_cost_per_1m": 0.2901178045226357,
+      "eff_gpu_pct": 59.8756139888939,
+      "breakdown_pct": {
+        "effective": 59.8756139888939,
+        "redundant": 14.968903497223476,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    },
+    "25": {
+      "mean_goodput": 22646.90503107943,
+      "std_goodput": 53.00575842342936,
+      "median_goodput": 22656.889356381882,
+      "mean_cost_per_1m": 0.30945899149081096,
+      "eff_gpu_pct": 56.13338811458805,
+      "breakdown_pct": {
+        "effective": 56.13338811458805,
+        "redundant": 18.711129371529346,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    },
+    "30": {
+      "mean_goodput": 21137.111362340795,
+      "std_goodput": 49.47204119520128,
+      "median_goodput": 21146.430065956414,
+      "mean_cost_per_1m": 0.33156320516872617,
+      "eff_gpu_pct": 52.39116224028218,
+      "breakdown_pct": {
+        "effective": 52.39116224028218,
+        "redundant": 22.453355245835212,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    },
+    "35": {
+      "mean_goodput": 19627.31769360216,
+      "std_goodput": 45.938323966972156,
+      "median_goodput": 19635.970775530954,
+      "mean_cost_per_1m": 0.35706806710478206,
+      "eff_gpu_pct": 48.648936365976304,
+      "breakdown_pct": {
+        "effective": 48.648936365976304,
+        "redundant": 26.19558112014109,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    },
+    "42": {
+      "mean_goodput": 17513.60655736809,
+      "std_goodput": 40.9911198474509,
+      "median_goodput": 17521.32776893532,
+      "mean_cost_per_1m": 0.4001624889967383,
+      "eff_gpu_pct": 43.40982014194808,
+      "breakdown_pct": {
+        "effective": 43.40982014194808,
+        "redundant": 31.434697344169333,
+        "reconfig": 4.048436529835826,
+        "checkpoint": 0.0,
+        "unutilized": 21.10704598404679
+      },
+      "mean_migrations": 5.7,
+      "mean_rollbacks": 1.2,
+      "n_runs": 10
+    }
+  }
+}

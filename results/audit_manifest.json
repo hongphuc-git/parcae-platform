@@ -1,0 +1,77 @@
+{
+  "total_expected": 14,
+  "total_passed": 14,
+  "all_passed": true,
+  "files": {
+    "predictor_eval.json": {
+      "status": "PASS",
+      "size_bytes": 13019,
+      "errors": []
+    },
+    "macro_1h_summary.json": {
+      "status": "PASS",
+      "size_bytes": 72084,
+      "errors": []
+    },
+    "macro_lookahead_ablation.json": {
+      "status": "PASS",
+      "size_bytes": 5685,
+      "errors": []
+    },
+    "macro_preemption_intensity.json": {
+      "status": "PASS",
+      "size_bytes": 8814,
+      "errors": []
+    },
+    "macro_6h_h6_cont.json": {
+      "status": "PASS",
+      "size_bytes": 77028,
+      "errors": []
+    },
+    "macro_baseline_sensitivity.json": {
+      "status": "PASS",
+      "size_bytes": 7024,
+      "errors": []
+    },
+    "macro_12h_guard.json": {
+      "status": "PASS",
+      "size_bytes": 19794,
+      "errors": []
+    },
+    "macro_guard_stress.json": {
+      "status": "PASS",
+      "size_bytes": 21040,
+      "errors": []
+    },
+    "des_bubble_scaling.json": {
+      "status": "PASS",
+      "size_bytes": 4125,
+      "errors": []
+    },
+    "des_gantt_120s.json": {
+      "status": "PASS",
+      "size_bytes": 1151057,
+      "errors": []
+    },
+    "des_vs_macro.json": {
+      "status": "PASS",
+      "size_bytes": 5964,
+      "errors": []
+    },
+    "des_hierarchical_topology.json": {
+      "status": "PASS",
+      "size_bytes": 7881,
+      "errors": []
+    },
+    "gloo_6cpu_convergence.json": {
+      "status": "PASS",
+      "size_bytes": 4811,
+      "errors": []
+    },
+    "gloo_elastic_accum.json": {
+      "status": "PASS",
+      "size_bytes": 5076,
+      "errors": []
+    }
+  }
+}

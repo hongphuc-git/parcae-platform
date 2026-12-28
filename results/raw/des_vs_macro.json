@@ -1,0 +1,205 @@
+{
+  "validator_errors": 0,
+  "rows": [
+    {
+      "model": "BERT-Large",
+      "trace": "HA_DP",
+      "policy": "On-Demand",
+      "macro_tok_s": 284523.00799999986,
+      "des_flat_tok_s": 186886.82666666666,
+      "diff_pct": -34.31574199206176,
+      "bubble_pct": 14.7940319202538,
+      "allreduce_pct": 67.94452291657544
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "HA_DP",
+      "policy": "Varuna",
+      "macro_tok_s": 243783.58500017773,
+      "des_flat_tok_s": 148329.81333333332,
+      "diff_pct": -39.15512673536851,
+      "bubble_pct": 12.144765038124966,
+      "allreduce_pct": 58.92543336986524
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "HA_DP",
+      "policy": "Bamboo",
+      "macro_tok_s": 181078.7621524992,
+      "des_flat_tok_s": 242810.88,
+      "diff_pct": 34.09130762419937,
+      "bubble_pct": 36.62582895729523,
+      "allreduce_pct": 36.388824803605154
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "HA_DP",
+      "policy": "Parcae-Proactive",
+      "macro_tok_s": 271885.09010948817,
+      "des_flat_tok_s": 179787.09333333332,
+      "diff_pct": -33.87386808856159,
+      "bubble_pct": 13.811007507883284,
+      "allreduce_pct": 67.8372594816749
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "HA_DP",
+      "policy": "Parcae-Reactive",
+      "macro_tok_s": 271885.09010948817,
+      "des_flat_tok_s": 179787.09333333332,
+      "diff_pct": -33.87386808856159,
+      "bubble_pct": 13.811007507883284,
+      "allreduce_pct": 67.8372594816749
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "LA_DP",
+      "policy": "On-Demand",
+      "macro_tok_s": 284523.00799999986,
+      "des_flat_tok_s": 186886.82666666666,
+      "diff_pct": -34.31574199206176,
+      "bubble_pct": 14.7940319202538,
+      "allreduce_pct": 67.94452291657544
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "LA_DP",
+      "policy": "Varuna",
+      "macro_tok_s": 164260.86648096,
+      "des_flat_tok_s": 132491.94666666666,
+      "diff_pct": -19.340528571956465,
+      "bubble_pct": 13.264933761210049,
+      "allreduce_pct": 38.69657932908004
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "LA_DP",
+      "policy": "Bamboo",
+      "macro_tok_s": 113264.10761984001,
+      "des_flat_tok_s": 190054.4,
+      "diff_pct": 67.79755210529636,
+      "bubble_pct": 38.51496534703529,
+      "allreduce_pct": 17.418210528259856
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "LA_DP",
+      "policy": "Parcae-Proactive",
+      "macro_tok_s": 176071.82933231516,
+      "des_flat_tok_s": 159252.48,
+      "diff_pct": -9.552549886086876,
+      "bubble_pct": 15.383637493697211,
+      "allreduce_pct": 47.93388906228992
+    },
+    {
+      "model": "BERT-Large",
+      "trace": "LA_DP",
+      "policy": "Parcae-Reactive",
+      "macro_tok_s": 176071.82933231516,
+      "des_flat_tok_s": 159252.48,
+      "diff_pct": -9.552549886086876,
+      "bubble_pct": 15.383637493697211,
+      "allreduce_pct": 47.93388906228992
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "HA_DP",
+      "policy": "On-Demand",
+      "macro_tok_s": 44511.23200000001,
+      "des_flat_tok_s": 39430.82666666667,
+      "diff_pct": -11.413760314100815,
+      "bubble_pct": 27.99541330134156,
+      "allreduce_pct": 27.08853750000465
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "HA_DP",
+      "policy": "Varuna",
+      "macro_tok_s": 38030.2519690229,
+      "des_flat_tok_s": 33095.68,
+      "diff_pct": -12.975385945489657,
+      "bubble_pct": 25.37752295262692,
+      "allreduce_pct": 22.077885822331424
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "HA_DP",
+      "policy": "Bamboo",
+      "macro_tok_s": 29970.58337886159,
+      "des_flat_tok_s": 34734.08,
+      "diff_pct": 15.893906905055882,
+      "bubble_pct": 33.92173558050614,
+      "allreduce_pct": 7.099899899898076
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "HA_DP",
+      "policy": "Parcae-Proactive",
+      "macro_tok_s": 40392.109392133876,
+      "des_flat_tok_s": 38884.693333333336,
+      "diff_pct": -3.7319567645409975,
+      "bubble_pct": 28.48589285802417,
+      "allreduce_pct": 24.163679552568556
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "HA_DP",
+      "policy": "Parcae-Reactive",
+      "macro_tok_s": 40392.109392133876,
+      "des_flat_tok_s": 38884.693333333336,
+      "diff_pct": -3.7319567645409975,
+      "bubble_pct": 28.48589285802417,
+      "allreduce_pct": 24.163679552568556
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "LA_DP",
+      "policy": "On-Demand",
+      "macro_tok_s": 44511.23200000001,
+      "des_flat_tok_s": 39430.82666666667,
+      "diff_pct": -11.413760314100815,
+      "bubble_pct": 27.99541330134156,
+      "allreduce_pct": 27.08853750000465
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "LA_DP",
+      "policy": "Varuna",
+      "macro_tok_s": 28177.900246553658,
+      "des_flat_tok_s": 25012.906666666666,
+      "diff_pct": -11.2321839178705,
+      "bubble_pct": 22.549531499916228,
+      "allreduce_pct": 10.405592787765245
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "LA_DP",
+      "policy": "Bamboo",
+      "macro_tok_s": 20242.46027139356,
+      "des_flat_tok_s": 24357.546666666665,
+      "diff_pct": 20.32898343433334,
+      "bubble_pct": 28.403069588205792,
+      "allreduce_pct": 0.0
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "LA_DP",
+      "policy": "Parcae-Proactive",
+      "macro_tok_s": 31298.884811581902,
+      "des_flat_tok_s": 30146.56,
+      "diff_pct": -3.681680093456531,
+      "bubble_pct": 26.518367171547137,
+      "allreduce_pct": 12.169284651967017
+    },
+    {
+      "model": "GPT-2 (1.5B)",
+      "trace": "LA_DP",
+      "policy": "Parcae-Reactive",
+      "macro_tok_s": 31298.884811581902,
+      "des_flat_tok_s": 30146.56,
+      "diff_pct": -3.681680093456531,
+      "bubble_pct": 26.518367171547137,
+      "allreduce_pct": 12.169284651967017
+    }
+  ]
+}
