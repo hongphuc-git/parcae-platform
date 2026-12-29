@@ -19,6 +19,7 @@ if str(DASH_DIR) not in sys.path:
 
 from ui_theme import (
     POLICY_COLORS,
+    POLICY_DASHES,
     render_header,
     render_metrics,
     render_note,
@@ -121,7 +122,11 @@ else:
                     y=r["round_losses"],
                     mode="lines+markers",
                     name=name,
-                    line=dict(width=2.3, color=POLICY_COLORS.get(name)),
+                    line=dict(
+                        width=2.8,
+                        color=POLICY_COLORS.get(name, "#111827"),
+                        dash=POLICY_DASHES.get(name, "solid"),
+                    ),
                 )
             )
         fig_l.update_layout(title="Quỹ đạo hàm mất mát (Cross-Entropy Loss) theo vòng huấn luyện", hovermode="x unified")
@@ -137,7 +142,11 @@ else:
                     y=r["round_global_batches"],
                     mode="lines+markers",
                     name=name,
-                    line=dict(width=2.3, color=POLICY_COLORS.get(name)),
+                    line=dict(
+                        width=2.8,
+                        color=POLICY_COLORS.get(name, "#111827"),
+                        dash=POLICY_DASHES.get(name, "solid"),
+                    ),
                 )
             )
         fig_b.update_layout(title="Kích thước lô toàn cục thực tế (Global Batch Size)", hovermode="x unified")

@@ -12,18 +12,32 @@ import streamlit as st
 from simulator.models import ALL_MODEL_KEYS, ModelSpec, build_model_spec
 
 
-# Sober, high-contrast academic palette legible on both white and dark surfaces
+# High-contrast, projector-safe qualitative palette (distinct hue + luminance per policy)
 POLICY_COLORS: Dict[str, str] = {
-    "On-Demand": "#64748b",
-    "Varuna": "#dc2626",
-    "Bamboo": "#d97706",
-    "Parcae-Reactive": "#2563eb",
-    "Parcae-Proactive": "#0d9488",
-    "ParcaeGuard": "#4f46e5",
-    "Parcae-Ideal": "#475569",
-    "Parcae-ElasticAccum": "#0d9488",
-    "Parcae-NoAccum": "#d97706",
+    "On-Demand": "#111827",         # Charcoal black (reference ceiling)
+    "Parcae-Ideal": "#9333ea",      # Vivid purple (oracle upper bound)
+    "Parcae-Proactive": "#059669",  # Emerald green (primary Parcae)
+    "Parcae-Reactive": "#2563eb",   # Bright royal blue
+    "ParcaeGuard": "#db2777",       # Vivid magenta
+    "Varuna": "#dc2626",            # Crimson red
+    "Bamboo": "#e69f00",            # High-contrast amber gold
+    "Parcae-ElasticAccum": "#059669",
+    "Parcae-NoAccum": "#e69f00",
     "Checkpoint-Restart": "#dc2626",
+}
+
+# Complementary line styles so closely-spaced curves remain clearly separable on projectors
+POLICY_DASHES: Dict[str, str] = {
+    "On-Demand": "dash",
+    "Parcae-Ideal": "dashdot",
+    "Parcae-Proactive": "solid",
+    "Parcae-Reactive": "solid",
+    "ParcaeGuard": "solid",
+    "Varuna": "dash",
+    "Bamboo": "solid",
+    "Parcae-ElasticAccum": "solid",
+    "Parcae-NoAccum": "dash",
+    "Checkpoint-Restart": "dot",
 }
 
 

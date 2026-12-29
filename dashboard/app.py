@@ -22,6 +22,7 @@ from simulator.optimizer import compute_exact_liveput
 from simulator.probability_experiment import compare_policies, single_preemption_trace
 from ui_theme import (
     POLICY_COLORS,
+    POLICY_DASHES,
     build_pipeline_card_html,
     render_gpu_rack,
     render_header,
@@ -341,7 +342,11 @@ for pol_name, vals in series.items():
             y=vals,
             mode="lines+markers",
             name=pol_name,
-            line=dict(width=2.4, color=POLICY_COLORS.get(pol_name, "#162e52")),
+            line=dict(
+                width=2.8,
+                color=POLICY_COLORS.get(pol_name, "#111827"),
+                dash=POLICY_DASHES.get(pol_name, "solid"),
+            ),
             marker=dict(size=7),
             hovertemplate=f"Phút %{{x}}<br><b>{pol_name}</b>: %{{y:,.0f}} {unit}<extra></extra>",
         )

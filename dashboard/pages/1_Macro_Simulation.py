@@ -27,6 +27,7 @@ from simulator.models import (
 from simulator.probability_experiment import run_scenario
 from ui_theme import (
     POLICY_COLORS,
+    POLICY_DASHES,
     render_header,
     render_metrics,
     render_model_extraction_box,
@@ -192,7 +193,11 @@ with tab5:
                         y=per_m,
                         mode="lines+markers",
                         name=r_pol["policy"],
-                        line=dict(width=2.2, color=POLICY_COLORS.get(r_pol["policy"], "#162e52")),
+                        line=dict(
+                            width=2.8,
+                            color=POLICY_COLORS.get(r_pol["policy"], "#111827"),
+                            dash=POLICY_DASHES.get(r_pol["policy"], "solid"),
+                        ),
                     )
                 )
             fig_out.update_layout(hovermode="x unified")
@@ -281,10 +286,10 @@ with tab1:
         b_rows = [{"Policy": pol, **stats["breakdown_pct"]} for pol, stats in res_slice[sel_slice].items()]
         df_b = pd.DataFrame(b_rows).melt(id_vars="Policy", var_name="Thành phần", value_name="Tỷ lệ (%)")
         comp_colors = {
-            "effective": "#0d6e6e",
-            "redundant": "#b45309",
-            "reconfig": "#1d4ed8",
-            "checkpoint": "#b91c1c",
+            "effective": "#059669",
+            "redundant": "#e69f00",
+            "reconfig": "#2563eb",
+            "checkpoint": "#dc2626",
             "unutilized": "#cbd5e1",
         }
         fig_b = px.bar(
@@ -333,7 +338,11 @@ with tab2:
                     go.Scatter(
                         y=series,
                         name=pol,
-                        line=dict(width=2.3, color=POLICY_COLORS.get(pol)),
+                        line=dict(
+                            width=2.9,
+                            color=POLICY_COLORS.get(pol, "#111827"),
+                            dash=POLICY_DASHES.get(pol, "solid"),
+                        ),
                     )
                 )
             fig_c.update_layout(title="GPT-2 (1.5B) — Sản lượng tích lũy theo thời gian (Tỷ token)", hovermode="x unified")
