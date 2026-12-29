@@ -467,19 +467,6 @@ def setup_page(title: str) -> None:
     st.set_page_config(page_title=title, layout="wide")
     st.markdown(THEME_CSS, unsafe_allow_html=True)
     with st.sidebar:
-        st.markdown(
-            """
-            <div class="sidebar-meta">
-                <div class="sidebar-uni">ĐHQGHN · Trường ĐH Công nghệ</div>
-                <div class="sidebar-title">Báo cáo & Mô phỏng Parcae</div>
-                <div class="sidebar-sub">
-                    Học phần: UET.CN3126<br>
-                    Thực hiện: Nguyễn Hồng Phúc · Lê Ngô Đức Mạnh
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
         st.caption(
             "**Bố cục trình bày (5 phần):**\n"
             "1. **app**: Bài toán, Liveput & Mô phỏng 32 GPU\n"
