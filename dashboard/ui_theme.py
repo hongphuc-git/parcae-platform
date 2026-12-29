@@ -30,77 +30,107 @@ POLICY_COLORS: Dict[str, str] = {
 THEME_CSS = """
 <style>
 .block-container {
-    padding-top: 2.8rem !important;
-    padding-bottom: 2.6rem !important;
-    max-width: 1260px !important;
+    padding-top: 2.6rem !important;
+    padding-bottom: 2.8rem !important;
+    max-width: 1440px !important;
+}
+
+/* Global projector-readable typography for Streamlit widgets & markdown */
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+    font-size: 1.06rem;
+    line-height: 1.62;
+}
+[data-testid="stCaptionContainer"] p {
+    font-size: 0.94rem !important;
+    line-height: 1.5 !important;
+}
+label[data-testid="stWidgetLabel"] p {
+    font-size: 1.02rem !important;
+    font-weight: 600 !important;
+}
+[data-testid="stExpander"] summary p {
+    font-size: 1.02rem !important;
+    font-weight: 600 !important;
+}
+[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {
+    font-size: 0.98rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] li {
+    font-size: 0.92rem !important;
+    line-height: 1.55 !important;
+}
+.katex-display {
+    font-size: 1.24rem !important;
 }
 
 /* Academic title block (replaces cover slide) */
 .pres-header {
     border-bottom: 2px solid rgba(30, 64, 175, 0.7);
-    padding-bottom: 0.95rem;
-    margin-bottom: 1.25rem;
+    padding-bottom: 1.05rem;
+    margin-bottom: 1.4rem;
 }
 .pres-kicker {
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     font-weight: 700;
     color: var(--primary-color, #2563eb);
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.35rem;
 }
 .pres-header h1 {
-    margin: 0 0 0.35rem 0 !important;
+    margin: 0 0 0.45rem 0 !important;
     padding: 0 !important;
-    font-size: 1.68rem !important;
+    font-size: 2.12rem !important;
     font-weight: 700 !important;
     color: var(--text-color) !important;
-    line-height: 1.26 !important;
+    line-height: 1.24 !important;
 }
 .pres-sub {
     margin: 0 !important;
     color: var(--text-color) !important;
-    opacity: 0.84;
-    font-size: 0.95rem !important;
-    line-height: 1.52 !important;
+    opacity: 0.86;
+    font-size: 1.14rem !important;
+    line-height: 1.55 !important;
 }
 .pres-authors {
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
+    margin-top: 0.55rem;
+    font-size: 1.0rem;
     color: var(--text-color);
-    opacity: 0.74;
+    opacity: 0.78;
 }
 
 /* Numbered slide-section divider */
 .sec-heading {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.32);
-    padding-bottom: 0.38rem;
-    margin: 1.6rem 0 0.85rem 0;
+    gap: 0.65rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.34);
+    padding-bottom: 0.45rem;
+    margin: 1.8rem 0 1.0rem 0;
 }
 .sec-num {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.82rem;
+    font-size: 0.98rem;
     font-weight: 700;
     color: #ffffff;
     background: #1e3a8a;
-    padding: 0.14rem 0.48rem;
-    border-radius: 3px;
+    padding: 0.18rem 0.58rem;
+    border-radius: 4px;
 }
 .sec-text {
-    font-size: 1.16rem;
+    font-size: 1.4rem;
     font-weight: 700;
     color: var(--text-color);
 }
 
-/* 4-column metric strip (stays on 1 row on 1280px projectors) */
+/* 4-column metric strip (stays on 1 row on projector screens) */
 .metric-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1.2rem;
+    gap: 0.9rem;
+    margin-bottom: 1.35rem;
 }
 @media (max-width: 920px) {
     .metric-strip {
@@ -110,48 +140,49 @@ THEME_CSS = """
 .metric-cell {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-left: 3.5px solid var(--m-accent, #2563eb);
+    border-left: 4px solid var(--m-accent, #2563eb);
     border-radius: 6px;
-    padding: 0.82rem 1rem;
+    padding: 0.95rem 1.15rem;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 /* Dedicated collision-free chart title above Plotly figures */
 .chart-caption-title {
-    font-size: 0.96rem;
+    font-size: 1.14rem;
     font-weight: 700;
     color: var(--text-color);
-    margin: 0.55rem 0 0.15rem 0;
+    margin: 0.65rem 0 0.2rem 0;
     padding-left: 0.1rem;
 }
 .metric-lbl {
     color: var(--text-color);
-    opacity: 0.72;
-    font-size: 0.73rem;
+    opacity: 0.74;
+    font-size: 0.84rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
 .metric-val {
     color: var(--text-color);
-    font-size: 1.34rem;
+    font-size: 1.62rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    margin: 0.2rem 0 0.15rem 0;
+    margin: 0.25rem 0 0.2rem 0;
     line-height: 1.2;
 }
 .metric-note {
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     color: var(--text-color);
-    opacity: 0.72;
+    opacity: 0.76;
+    line-height: 1.4;
 }
 
 /* Slide comparison / concept cards */
 .concept-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.85rem;
-    margin: 0.65rem 0 1.15rem 0;
+    gap: 1.0rem;
+    margin: 0.75rem 0 1.25rem 0;
 }
 @media (max-width: 920px) {
     .concept-grid {
@@ -161,9 +192,9 @@ THEME_CSS = """
 .concept-card {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-top: 3px solid #1e3a8a;
-    border-radius: 4px;
-    padding: 0.9rem 1.05rem;
+    border-top: 3.5px solid #1e3a8a;
+    border-radius: 5px;
+    padding: 1.05rem 1.2rem;
 }
 .concept-card.muted {
     border-top-color: #64748b;
@@ -172,16 +203,16 @@ THEME_CSS = """
     border-top-color: #0d9488;
 }
 .concept-title {
-    font-size: 0.95rem;
+    font-size: 1.12rem;
     font-weight: 700;
     color: var(--text-color);
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.45rem;
 }
 .concept-body {
-    font-size: 0.88rem;
+    font-size: 1.03rem;
     color: var(--text-color);
-    opacity: 0.88;
-    line-height: 1.52;
+    opacity: 0.9;
+    line-height: 1.58;
 }
 
 /* Architecture pipeline diagram (ARIMA -> Monte Carlo -> DP) */
@@ -189,8 +220,8 @@ THEME_CSS = """
     display: grid;
     grid-template-columns: 1fr auto 1fr auto 1fr;
     align-items: stretch;
-    gap: 0.5rem;
-    margin: 0.65rem 0 1.1rem 0;
+    gap: 0.6rem;
+    margin: 0.75rem 0 1.25rem 0;
 }
 @media (max-width: 920px) {
     .arch-flow {
@@ -203,51 +234,51 @@ THEME_CSS = """
 .arch-step {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 4px;
-    padding: 0.8rem 0.95rem;
+    border-radius: 5px;
+    padding: 0.95rem 1.1rem;
 }
 .arch-tag {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.73rem;
+    font-size: 0.84rem;
     font-weight: 700;
     color: #0d9488;
     text-transform: uppercase;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
 }
 .arch-name {
-    font-size: 0.95rem;
+    font-size: 1.12rem;
     font-weight: 700;
     color: var(--text-color);
-    margin-bottom: 0.28rem;
+    margin-bottom: 0.35rem;
 }
 .arch-desc {
-    font-size: 0.84rem;
+    font-size: 1.0rem;
     color: var(--text-color);
-    opacity: 0.86;
-    line-height: 1.48;
+    opacity: 0.88;
+    line-height: 1.54;
 }
 .arch-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
+    font-size: 1.35rem;
     font-weight: 700;
     color: var(--text-color);
     opacity: 0.6;
-    padding: 0 0.15rem;
+    padding: 0 0.2rem;
 }
 
 /* Technical note / finding box */
 .tech-note {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-left: 3px solid #2563eb;
-    border-radius: 3px;
-    padding: 0.75rem 1rem;
-    margin: 0.45rem 0 1rem 0;
+    border-left: 4px solid #2563eb;
+    border-radius: 4px;
+    padding: 0.9rem 1.15rem;
+    margin: 0.55rem 0 1.15rem 0;
     color: var(--text-color);
-    font-size: 0.9rem;
-    line-height: 1.55;
+    font-size: 1.04rem;
+    line-height: 1.62;
 }
 .tech-note.caution {
     border-left-color: #d97706;
@@ -261,38 +292,38 @@ THEME_CSS = """
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.85rem;
+    gap: 0.55rem;
+    margin-bottom: 0.6rem;
+    font-size: 1.0rem;
     color: var(--text-color);
 }
 .rack-key {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.9rem;
-    font-size: 0.8rem;
+    gap: 1.0rem;
+    font-size: 0.94rem;
     color: var(--text-color);
-    opacity: 0.88;
+    opacity: 0.9;
 }
 .key-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
 }
 .key-swatch {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border-radius: 2px;
     display: inline-block;
 }
 .gpu-matrix {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 6px;
+    gap: 7px;
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 4px;
-    padding: 10px;
+    border-radius: 5px;
+    padding: 12px;
 }
 @media (max-width: 768px) {
     .gpu-matrix {
@@ -300,10 +331,10 @@ THEME_CSS = """
     }
 }
 .node-cell {
-    border-radius: 3px;
-    padding: 7px 4px;
+    border-radius: 4px;
+    padding: 8px 4px;
     text-align: center;
-    min-height: 54px;
+    min-height: 62px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -326,25 +357,25 @@ THEME_CSS = """
     border: 1px solid rgba(239, 68, 68, 0.68);
 }
 .node-id {
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.18;
 }
 .node-state {
     font-family: sans-serif;
-    font-size: 0.66rem;
+    font-size: 0.78rem;
     font-weight: 600;
-    margin-top: 2px;
-    line-height: 1.1;
-    opacity: 0.9;
+    margin-top: 3px;
+    line-height: 1.15;
+    opacity: 0.92;
 }
 
 /* Pipeline topology specification panel */
 .topo-panel {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 4px;
-    padding: 0.9rem 1rem;
+    border-radius: 5px;
+    padding: 1.0rem 1.15rem;
     height: 100%;
 }
 .topo-head {
@@ -352,46 +383,46 @@ THEME_CSS = """
     align-items: center;
     justify-content: space-between;
     border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-    padding-bottom: 0.45rem;
-    margin-bottom: 0.6rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.7rem;
 }
 .topo-title {
-    font-size: 0.92rem;
+    font-size: 1.06rem;
     font-weight: 700;
     color: var(--text-color);
 }
 .topo-spec {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     font-weight: 700;
     color: var(--text-color);
     background: var(--background-color);
     border: 1px solid rgba(148, 163, 184, 0.38);
-    padding: 0.12rem 0.48rem;
+    padding: 0.15rem 0.55rem;
     border-radius: 3px;
 }
 .topo-branch {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    padding: 0.38rem 0.48rem;
-    margin-bottom: 0.38rem;
+    gap: 5px;
+    padding: 0.45rem 0.55rem;
+    margin-bottom: 0.45rem;
     background: var(--background-color);
     border: 1px solid rgba(148, 163, 184, 0.24);
-    border-radius: 3px;
+    border-radius: 4px;
 }
 .topo-bname {
-    font-size: 0.76rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: var(--text-color);
-    min-width: 60px;
+    min-width: 68px;
 }
 .topo-stage {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.73rem;
-    padding: 0.13rem 0.4rem;
-    border-radius: 2px;
+    font-size: 0.84rem;
+    padding: 0.16rem 0.46rem;
+    border-radius: 3px;
     background: rgba(37, 99, 235, 0.12);
     border: 1px solid rgba(59, 130, 246, 0.45);
     color: var(--text-color);
@@ -405,40 +436,40 @@ THEME_CSS = """
 .topo-sep {
     color: var(--text-color);
     opacity: 0.55;
-    font-size: 0.74rem;
+    font-size: 0.86rem;
 }
 .topo-unassigned {
-    margin-top: 0.45rem;
-    padding: 0.38rem 0.52rem;
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.55rem;
     border-top: 1px solid rgba(148, 163, 184, 0.25);
     color: var(--text-color);
-    opacity: 0.82;
-    font-size: 0.78rem;
+    opacity: 0.85;
+    font-size: 0.92rem;
 }
 
 /* Compact inline counters */
 .count-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.45rem;
-    margin: 0.5rem 0 0.8rem 0;
+    gap: 0.55rem;
+    margin: 0.6rem 0 0.9rem 0;
 }
 .count-cell {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 3px;
-    padding: 0.45rem 0.55rem;
+    border-radius: 4px;
+    padding: 0.55rem 0.65rem;
 }
 .count-cell .v {
-    font-size: 1.12rem;
+    font-size: 1.35rem;
     font-weight: 700;
     color: var(--text-color);
     font-variant-numeric: tabular-nums;
 }
 .count-cell .k {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     color: var(--text-color);
-    opacity: 0.75;
+    opacity: 0.78;
 }
 
 /* Sidebar academic outline */
@@ -448,21 +479,21 @@ THEME_CSS = """
     margin-bottom: 0.8rem;
 }
 .sidebar-uni {
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--primary-color, #2563eb);
     letter-spacing: 0.03em;
     text-transform: uppercase;
 }
 .sidebar-title {
-    font-size: 0.96rem;
+    font-size: 1.08rem;
     font-weight: 700;
     color: var(--text-color);
     margin-top: 0.2rem;
     line-height: 1.35;
 }
 .sidebar-sub {
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     color: var(--text-color);
     opacity: 0.78;
     margin-top: 0.3rem;
@@ -471,7 +502,7 @@ THEME_CSS = """
 
 button[data-baseweb="tab"] {
     font-weight: 600 !important;
-    font-size: 0.9rem !important;
+    font-size: 1.04rem !important;
 }
 </style>
 """
@@ -624,10 +655,11 @@ def style_plotly(
 ) -> go.Figure:
     # Transparent background so Streamlit's active Light/Dark theme renders axis ticks with full contrast
     fig.update_layout(
-        height=height,
+        height=height + 24,
+        font=dict(size=14),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=24, r=20, t=42, b=28),
+        margin=dict(l=28, r=22, t=44, b=32),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -635,6 +667,7 @@ def style_plotly(
             xanchor="left",
             x=0,
             bgcolor="rgba(0,0,0,0)",
+            font=dict(size=13),
         ),
     )
     fig.update_xaxes(
@@ -643,6 +676,8 @@ def style_plotly(
         linewidth=1,
         linecolor="rgba(148, 163, 184, 0.45)",
         fixedrange=True,
+        title_font=dict(size=14),
+        tickfont=dict(size=13),
     )
     fig.update_yaxes(
         showgrid=True,
@@ -653,6 +688,8 @@ def style_plotly(
         linewidth=1,
         linecolor="rgba(148, 163, 184, 0.45)",
         fixedrange=True,
+        title_font=dict(size=14),
+        tickfont=dict(size=13),
     )
     if x_title is not None:
         fig.update_xaxes(title_text=x_title)
@@ -676,7 +713,7 @@ def render_plotly(fig: go.Figure, top_margin: int = 38, legend_y: float = 1.03) 
         st.markdown(f'<div class="chart-caption-title">{html.escape(str(raw_title))}</div>', unsafe_allow_html=True)
         fig.update_layout(title=None)
     fig.update_layout(
-        margin=dict(l=24, r=20, t=top_margin, b=28),
+        margin=dict(l=28, r=22, t=top_margin + 4, b=32),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -685,6 +722,7 @@ def render_plotly(fig: go.Figure, top_margin: int = 38, legend_y: float = 1.03) 
             x=0,
             bgcolor="rgba(0,0,0,0)",
             title_text="",
+            font=dict(size=13),
         ),
     )
     st.plotly_chart(
