@@ -500,9 +500,14 @@ label[data-testid="stWidgetLabel"] p {
     line-height: 1.45;
 }
 
+div[data-baseweb="tab-list"] {
+    gap: 0.85rem !important;
+}
 button[data-baseweb="tab"] {
     font-weight: 600 !important;
-    font-size: 1.04rem !important;
+    font-size: 1.02rem !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
 }
 </style>
 """
