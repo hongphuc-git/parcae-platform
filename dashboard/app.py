@@ -99,7 +99,8 @@ render_section("1.2", "Chỉ tiêu Liveput: Vì sao tốc độ tĩnh cao nhất
 c_eq, c_fig3 = st.columns([1.05, 1.35], gap="large")
 with c_eq:
     st.markdown("**Định nghĩa thông lượng kỳ vọng dưới phân phối thu hồi $V$:**")
-    st.latex(r"\mathrm{Liveput}(D, P, V) = \mathbb{E}_{\vec{v} \sim V}\!\left[\mathrm{Throughput}(D_{\vec{v}}, P_{\vec{v}})\right]")
+    st.latex(r"\mathrm{Liveput}(D, P, V) = \mathbb{E}_{\vec{v} \sim V}\!\big[\,q(D_{\vec{v}}, P_{\vec{v}})\,\big]")
+    st.caption("Trong đó q(D_v, P_v) là thông lượng của cấu hình còn lại sau khi vector thu hồi v xảy ra.")
     render_note(
         "<b>Ví dụ 6 GPU (Hình 3 bài báo gốc):</b><br>"
         "• <b>Cấu hình A (D = 2, P = 3):</b> 2 nhánh dài 3 GPU, mỗi nhánh 50 mẫu/s → đủ máy đạt <b>100 mẫu/s</b>.<br>"

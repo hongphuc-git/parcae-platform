@@ -1,4 +1,4 @@
-"""Academic presentation & live-simulation theme (Beamer / LaTeX editorial style, projector-ready)."""
+"""Academic presentation & live-simulation theme (adaptive to both Light projector & Dark browser themes)."""
 
 from __future__ import annotations
 
@@ -9,39 +9,39 @@ import plotly.graph_objects as go
 import streamlit as st
 
 
-# Sober, high-contrast academic palette matching the LaTeX report (Navy #162E52, Teal #0D6E6E)
+# Sober, high-contrast academic palette legible on both white and dark surfaces
 POLICY_COLORS: Dict[str, str] = {
     "On-Demand": "#64748b",
-    "Varuna": "#b91c1c",
-    "Bamboo": "#b45309",
-    "Parcae-Reactive": "#1d4ed8",
-    "Parcae-Proactive": "#0d6e6e",
-    "ParcaeGuard": "#4338ca",
-    "Parcae-Ideal": "#0f172a",
-    "Parcae-ElasticAccum": "#0d6e6e",
-    "Parcae-NoAccum": "#b45309",
-    "Checkpoint-Restart": "#b91c1c",
+    "Varuna": "#dc2626",
+    "Bamboo": "#d97706",
+    "Parcae-Reactive": "#2563eb",
+    "Parcae-Proactive": "#0d9488",
+    "ParcaeGuard": "#4f46e5",
+    "Parcae-Ideal": "#475569",
+    "Parcae-ElasticAccum": "#0d9488",
+    "Parcae-NoAccum": "#d97706",
+    "Checkpoint-Restart": "#dc2626",
 }
 
 
 THEME_CSS = """
 <style>
 .block-container {
-    padding-top: 1.6rem !important;
-    padding-bottom: 2.8rem !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 2.6rem !important;
     max-width: 1260px !important;
 }
 
-/* Academic title block (replaces cover/header slide) */
+/* Academic title block (replaces cover slide) */
 .pres-header {
-    border-bottom: 2px solid #162e52;
+    border-bottom: 2px solid rgba(30, 64, 175, 0.7);
     padding-bottom: 0.95rem;
-    margin-bottom: 1.35rem;
+    margin-bottom: 1.25rem;
 }
 .pres-kicker {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #162e52;
+    color: var(--primary-color, #2563eb);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     margin-bottom: 0.3rem;
@@ -49,110 +49,124 @@ THEME_CSS = """
 .pres-header h1 {
     margin: 0 0 0.35rem 0 !important;
     padding: 0 !important;
-    font-size: 1.72rem !important;
+    font-size: 1.68rem !important;
     font-weight: 700 !important;
-    color: #0f172a !important;
+    color: var(--text-color) !important;
     line-height: 1.26 !important;
 }
 .pres-sub {
     margin: 0 !important;
-    color: #334155 !important;
-    font-size: 0.96rem !important;
+    color: var(--text-color) !important;
+    opacity: 0.84;
+    font-size: 0.95rem !important;
     line-height: 1.52 !important;
 }
 .pres-authors {
-    margin-top: 0.55rem;
+    margin-top: 0.5rem;
     font-size: 0.85rem;
-    color: #475569;
+    color: var(--text-color);
+    opacity: 0.74;
 }
 
 /* Numbered slide-section divider */
 .sec-heading {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.55rem;
-    border-bottom: 1px solid #cbd5e1;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.32);
     padding-bottom: 0.38rem;
-    margin: 1.65rem 0 0.85rem 0;
+    margin: 1.6rem 0 0.85rem 0;
 }
 .sec-num {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #ffffff;
-    background: #162e52;
+    background: #1e3a8a;
     padding: 0.14rem 0.48rem;
     border-radius: 3px;
 }
 .sec-text {
-    font-size: 1.18rem;
+    font-size: 1.16rem;
     font-weight: 700;
-    color: #162e52;
+    color: var(--text-color);
 }
 
-/* Clean metric strip */
+/* 4-column metric strip (stays on 1 row on 1280px projectors) */
 .metric-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
     margin-bottom: 1.2rem;
 }
+@media (max-width: 920px) {
+    .metric-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 .metric-cell {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
     border-radius: 4px;
-    padding: 0.8rem 1rem;
+    padding: 0.78rem 0.95rem;
 }
 .metric-lbl {
-    color: #475569;
-    font-size: 0.75rem;
+    color: var(--text-color);
+    opacity: 0.72;
+    font-size: 0.73rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
 .metric-val {
-    color: #0f172a;
-    font-size: 1.44rem;
+    color: var(--text-color);
+    font-size: 1.34rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     margin: 0.2rem 0 0.15rem 0;
     line-height: 1.2;
 }
 .metric-note {
-    font-size: 0.8rem;
-    color: #64748b;
+    font-size: 0.78rem;
+    color: var(--text-color);
+    opacity: 0.72;
 }
 
 /* Slide comparison / concept cards */
 .concept-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
     margin: 0.65rem 0 1.15rem 0;
 }
+@media (max-width: 920px) {
+    .concept-grid {
+        grid-template-columns: 1fr;
+    }
+}
 .concept-card {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-top: 3px solid #162e52;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-top: 3px solid #1e3a8a;
     border-radius: 4px;
     padding: 0.9rem 1.05rem;
 }
 .concept-card.muted {
-    border-top-color: #94a3b8;
-    background: #f8fafc;
+    border-top-color: #64748b;
 }
 .concept-card.accent {
-    border-top-color: #0d6e6e;
+    border-top-color: #0d9488;
 }
 .concept-title {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-color);
     margin-bottom: 0.35rem;
 }
 .concept-body {
     font-size: 0.88rem;
-    color: #334155;
+    color: var(--text-color);
+    opacity: 0.88;
     line-height: 1.52;
 }
 
@@ -164,7 +178,7 @@ THEME_CSS = """
     gap: 0.5rem;
     margin: 0.65rem 0 1.1rem 0;
 }
-@media (max-width: 900px) {
+@media (max-width: 920px) {
     .arch-flow {
         grid-template-columns: 1fr;
     }
@@ -173,8 +187,8 @@ THEME_CSS = """
     }
 }
 .arch-step {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
     border-radius: 4px;
     padding: 0.8rem 0.95rem;
 }
@@ -182,19 +196,20 @@ THEME_CSS = """
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.73rem;
     font-weight: 700;
-    color: #0d6e6e;
+    color: #0d9488;
     text-transform: uppercase;
     margin-bottom: 0.2rem;
 }
 .arch-name {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-color);
     margin-bottom: 0.28rem;
 }
 .arch-desc {
     font-size: 0.84rem;
-    color: #334155;
+    color: var(--text-color);
+    opacity: 0.86;
     line-height: 1.48;
 }
 .arch-arrow {
@@ -203,27 +218,27 @@ THEME_CSS = """
     justify-content: center;
     font-size: 1.15rem;
     font-weight: 700;
-    color: #64748b;
+    color: var(--text-color);
+    opacity: 0.6;
     padding: 0 0.15rem;
 }
 
 /* Technical note / finding box */
 .tech-note {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-left: 3px solid #162e52;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-left: 3px solid #2563eb;
     border-radius: 3px;
     padding: 0.75rem 1rem;
     margin: 0.45rem 0 1rem 0;
-    color: #1e293b;
-    font-size: 0.92rem;
+    color: var(--text-color);
+    font-size: 0.9rem;
     line-height: 1.55;
 }
 .tech-note.caution {
-    border-left-color: #b45309;
-    background: #fffbeb;
-    border-color: #fde68a;
-    color: #451a03;
+    border-left-color: #d97706;
+    background: rgba(217, 119, 6, 0.1);
+    border-color: rgba(217, 119, 6, 0.38);
 }
 
 /* 32-GPU technical node matrix */
@@ -235,14 +250,15 @@ THEME_CSS = """
     gap: 0.5rem;
     margin-bottom: 0.5rem;
     font-size: 0.85rem;
-    color: #0f172a;
+    color: var(--text-color);
 }
 .rack-key {
     display: flex;
     flex-wrap: wrap;
     gap: 0.9rem;
     font-size: 0.8rem;
-    color: #334155;
+    color: var(--text-color);
+    opacity: 0.88;
 }
 .key-item {
     display: inline-flex;
@@ -254,14 +270,13 @@ THEME_CSS = """
     height: 12px;
     border-radius: 2px;
     display: inline-block;
-    border: 1px solid transparent;
 }
 .gpu-matrix {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 6px;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
     border-radius: 4px;
     padding: 10px;
 }
@@ -281,21 +296,20 @@ THEME_CSS = """
     justify-content: center;
     font-variant-numeric: tabular-nums;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--text-color);
 }
 .node-cell.active {
-    background: #eff6ff;
-    border: 1px solid #93c5fd;
-    color: #1e3a8a;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.6);
 }
 .node-cell.spare {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #475569;
+    background: var(--background-color);
+    border: 1px solid rgba(148, 163, 184, 0.38);
+    opacity: 0.82;
 }
 .node-cell.lost {
-    background: #fef2f2;
-    border: 1px solid #fca5a5;
-    color: #991b1b;
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid rgba(239, 68, 68, 0.68);
 }
 .node-id {
     font-size: 0.78rem;
@@ -308,36 +322,37 @@ THEME_CSS = """
     font-weight: 600;
     margin-top: 2px;
     line-height: 1.1;
+    opacity: 0.9;
 }
 
 /* Pipeline topology specification panel */
 .topo-panel {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
     border-radius: 4px;
     padding: 0.9rem 1rem;
     height: 100%;
 }
 .topo-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.28);
     padding-bottom: 0.45rem;
     margin-bottom: 0.6rem;
 }
 .topo-title {
     font-size: 0.92rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-color);
 }
 .topo-spec {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #162e52;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
+    color: var(--text-color);
+    background: var(--background-color);
+    border: 1px solid rgba(148, 163, 184, 0.38);
     padding: 0.12rem 0.48rem;
     border-radius: 3px;
 }
@@ -348,14 +363,14 @@ THEME_CSS = """
     gap: 4px;
     padding: 0.38rem 0.48rem;
     margin-bottom: 0.38rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--background-color);
+    border: 1px solid rgba(148, 163, 184, 0.24);
     border-radius: 3px;
 }
 .topo-bname {
     font-size: 0.76rem;
     font-weight: 700;
-    color: #162e52;
+    color: var(--text-color);
     min-width: 60px;
 }
 .topo-stage {
@@ -363,27 +378,27 @@ THEME_CSS = """
     font-size: 0.73rem;
     padding: 0.13rem 0.4rem;
     border-radius: 2px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #0f172a;
+    background: rgba(37, 99, 235, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    color: var(--text-color);
     white-space: nowrap;
 }
 .topo-stage.lost {
-    background: #fef2f2;
-    border-color: #f87171;
-    color: #991b1b;
+    background: rgba(220, 38, 38, 0.18);
+    border-color: rgba(239, 68, 68, 0.7);
     text-decoration: line-through;
 }
 .topo-sep {
-    color: #64748b;
+    color: var(--text-color);
+    opacity: 0.55;
     font-size: 0.74rem;
 }
 .topo-unassigned {
     margin-top: 0.45rem;
     padding: 0.38rem 0.52rem;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
-    color: #475569;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    color: var(--text-color);
+    opacity: 0.82;
     font-size: 0.78rem;
 }
 
@@ -395,45 +410,47 @@ THEME_CSS = """
     margin: 0.5rem 0 0.8rem 0;
 }
 .count-cell {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
+    background: var(--secondary-background-color);
+    border: 1px solid rgba(148, 163, 184, 0.32);
     border-radius: 3px;
     padding: 0.45rem 0.55rem;
 }
 .count-cell .v {
     font-size: 1.12rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-color);
     font-variant-numeric: tabular-nums;
 }
 .count-cell .k {
     font-size: 0.72rem;
-    color: #475569;
+    color: var(--text-color);
+    opacity: 0.75;
 }
 
 /* Sidebar academic outline */
 .sidebar-meta {
-    border-bottom: 1px solid #cbd5e1;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.32);
     padding-bottom: 0.8rem;
     margin-bottom: 0.8rem;
 }
 .sidebar-uni {
     font-size: 0.7rem;
     font-weight: 700;
-    color: #162e52;
+    color: var(--primary-color, #2563eb);
     letter-spacing: 0.03em;
     text-transform: uppercase;
 }
 .sidebar-title {
     font-size: 0.96rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--text-color);
     margin-top: 0.2rem;
     line-height: 1.35;
 }
 .sidebar-sub {
     font-size: 0.78rem;
-    color: #475569;
+    color: var(--text-color);
+    opacity: 0.78;
     margin-top: 0.3rem;
     line-height: 1.45;
 }
@@ -464,7 +481,7 @@ def setup_page(title: str) -> None:
             unsafe_allow_html=True,
         )
         st.caption(
-            "** Bố cục trình bày (5 phần):**\n"
+            "**Bố cục trình bày (5 phần):**\n"
             "1. **app**: Bài toán, Liveput & Mô phỏng 32 GPU\n"
             "2. **Macro Simulation**: Kết quả Vĩ mô & ParcaeGuard\n"
             "3. **Micro SimPy DES**: Giải phẫu 1F1B & Mạng 2 tầng\n"
@@ -539,9 +556,9 @@ def render_gpu_rack(victims: Iterable[int], after_cfg: Tuple[int, int], total_gp
         <div class="rack-bar">
             <div style="font-weight:700;">Phân bổ 32 nút GPU tại thời điểm thu hồi (Phút 2)</div>
             <div class="rack-key">
-                <span class="key-item"><span class="key-swatch" style="background:#eff6ff;border-color:#93c5fd"></span>Trong pipeline ({len(active_set)})</span>
-                <span class="key-item"><span class="key-swatch" style="background:#ffffff;border-color:#cbd5e1"></span>Ngoài pipeline ({len(survivors) - len(active_set)})</span>
-                <span class="key-item"><span class="key-swatch" style="background:#fef2f2;border-color:#fca5a5"></span>Bị thu hồi ({len(victim_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:rgba(37,99,235,0.35);border:1px solid #3b82f6"></span>Trong pipeline ({len(active_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:rgba(148,163,184,0.2);border:1px solid #94a3b8"></span>Ngoài pipeline ({len(survivors) - len(active_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:rgba(220,38,38,0.35);border:1px solid #ef4444"></span>Bị thu hồi ({len(victim_set)})</span>
             </div>
         </div>
         <div class="gpu-matrix">{"".join(cells)}</div>
@@ -563,8 +580,8 @@ def build_pipeline_card_html(
 
     if not d or not p:
         body.append(
-            '<div style="padding:0.65rem;border-radius:3px;background:#fef2f2;'
-            'border:1px solid #fecaca;color:#991b1b;font-size:0.84rem;">'
+            '<div style="padding:0.65rem;border-radius:3px;background:rgba(220,38,38,0.14);'
+            'border:1px solid rgba(239,68,68,0.55);font-size:0.84rem;">'
             "Số GPU khả dụng thấp hơn độ sâu pipeline tối thiểu (P_min)."
             "</div>"
         )
@@ -603,13 +620,11 @@ def style_plotly(
     y_upper: Optional[float] = None,
     y_tickformat: Optional[str] = None,
 ) -> go.Figure:
+    # Transparent background so Streamlit's active Light/Dark theme renders axis ticks with full contrast
     fig.update_layout(
-        template="plotly_white",
         height=height,
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        font=dict(family="sans-serif", color="#0f172a", size=12),
-        title_font=dict(size=13, color="#0f172a"),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         margin=dict(l=24, r=20, t=42, b=28),
         legend=dict(
             orientation="h",
@@ -617,26 +632,24 @@ def style_plotly(
             y=1.02,
             xanchor="left",
             x=0,
-            bgcolor="rgba(255,255,255,0.9)",
+            bgcolor="rgba(0,0,0,0)",
         ),
     )
     fig.update_xaxes(
         showgrid=False,
         showline=True,
         linewidth=1,
-        linecolor="#cbd5e1",
-        ticks="outside",
-        tickcolor="#cbd5e1",
+        linecolor="rgba(148, 163, 184, 0.45)",
         fixedrange=True,
     )
     fig.update_yaxes(
         showgrid=True,
-        gridcolor="#e2e8f0",
+        gridcolor="rgba(148, 163, 184, 0.22)",
         zeroline=True,
-        zerolinecolor="#cbd5e1",
+        zerolinecolor="rgba(148, 163, 184, 0.45)",
         showline=True,
         linewidth=1,
-        linecolor="#cbd5e1",
+        linecolor="rgba(148, 163, 184, 0.45)",
         fixedrange=True,
     )
     if x_title is not None:
@@ -654,7 +667,12 @@ def style_plotly(
 
 
 def render_plotly(fig: go.Figure) -> None:
-    st.plotly_chart(fig, use_container_width=True, config={"scrollZoom": False, "displaylogo": False})
+    st.plotly_chart(
+        fig,
+        use_container_width=True,
+        theme="streamlit",
+        config={"scrollZoom": False, "displaylogo": False},
+    )
 
 
 def render_page_nav(page_path: str, label: str) -> None:
@@ -663,4 +681,3 @@ def render_page_nav(page_path: str, label: str) -> None:
         st.page_link(page_path, label=label)
     except Exception:
         st.markdown(f"**{html.escape(label)}**")
-
