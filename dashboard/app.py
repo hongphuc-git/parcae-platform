@@ -151,14 +151,53 @@ series = {}
 for row in results:
     name = row["policy"]
     cumulative = row["cumulative_units"]
-    series[name] = [cumulative[0]] + [b - a for a, b in zip(cumulative, cumulative[1:])]
+    series[name] = [max(0.0, float(cumulative[0]))] + [
+        max(0.0, float(b - a)) for a, b in zip(cumulative, cumulative[1:])
+    ]
     rows.append({"Phương án": name, f"Tổng {unit} xử lý": round(row["total_units"]),
                  f"{unit.capitalize()} giảm so với không thu hồi": round(ref[name]["total_units"] - row["total_units"]),
                  f"Thông lượng ({unit}/s)": round(row["goodput"], 1),
                  "Chi phí mô phỏng (USD)": round(row["cost_usd"], 4),
                  "Tái cấu hình": row["migrations"], "Quay lại checkpoint": row["rollbacks"]})
 st.dataframe(pd.DataFrame(rows), hide_index=True)
-st.line_chart(pd.DataFrame(series, index=pd.Index(range(1, 6), name="Phút")), y_label=f"{unit} xử lý trong phút")
+
+minutes_x = list(range(1, 6))
+palette = {
+    "Parcae-Reactive": "#38bdf8",
+    "Parcae-Proactive": "#10b981",
+    "Varuna": "#ef4444",
+    "Bamboo": "#f59e0b",
+}
+fig_min = go.Figure()
+for pol_name, vals in series.items():
+    fig_min.add_trace(
+        go.Scatter(
+            x=minutes_x,
+            y=vals,
+            mode="lines+markers",
+            name=pol_name,
+            line=dict(width=2.5, color=palette.get(pol_name)),
+            marker=dict(size=7),
+            hovertemplate=f"Phút %{{x}}<br>{pol_name}: %{{y:,.0f}} {unit}<extra></extra>",
+        )
+    )
+max_y = max((max(v) for v in series.values()), default=0.0)
+y_upper = max_y * 1.12 if max_y > 0 else 1.0
+fig_min.update_layout(
+    height=340,
+    margin=dict(l=20, r=20, t=30, b=20),
+    xaxis=dict(title="Phút", tickmode="array", tickvals=minutes_x, fixedrange=True),
+    yaxis=dict(
+        title=f"{unit} xử lý trong phút",
+        range=[0, y_upper],
+        rangemode="tozero",
+        tickformat=",d",
+        fixedrange=True,
+    ),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+    hovermode="x unified",
+)
+st.plotly_chart(fig_min, use_container_width=True, config={"scrollZoom": False})
 st.caption("Giá trị âm ở cột 'giảm' nghĩa là mô hình tính được nhiều dữ liệu hơn so với cùng phương án khi không thu hồi.")
 st.page_link("pages/1_Macro_Simulation.py", label="Thử nhiều lần thu hồi theo xác suất → Macro Simulation")
 

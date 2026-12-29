@@ -184,7 +184,25 @@ with tab5:
         st.latex(rf'G=\frac{{{row["total_units"]:.2f}}}{{{row["duration_s"]:.0f}}}\approx {row["goodput"]:.2f}')
         st.latex(rf'C=\frac{{{row["gpu_seconds"]:.0f}}}{{3600}}\times {SPOT_GPU_PRICE_PER_HR}+\frac{{{row["duration_s"]:.0f}}}{{3600}}\times {PARCAE_PS_CPU_PRICE_PER_HR}\approx {row["cost_usd"]:.4f}\ \mathrm{{USD}}')
         st.caption(f"Đơn vị G: {result['unit']}. Chi phí gồm GPU Spot và máy chủ lưu trạng thái của Parcae. Khi trình bày, các số được làm tròn; bộ mô phỏng dùng số chưa làm tròn.")
-        st.line_chart(timeline.set_index("minute")[["gpus"]])
+        fig_gpu = go.Figure()
+        fig_gpu.add_trace(
+            go.Scatter(
+                x=timeline["minute"],
+                y=timeline["gpus"],
+                mode="lines+markers",
+                name="GPU khả dụng",
+                line=dict(width=2.5, color="#38bdf8"),
+                fill="tozeroy",
+            )
+        )
+        max_gpus_y = max(int(timeline["gpus"].max()), int(result["parameters"]["capacity"]), 1) + 2
+        fig_gpu.update_layout(
+            height=280,
+            margin=dict(l=20, r=20, t=24, b=20),
+            xaxis=dict(title="Phút (chỉ số)", fixedrange=True),
+            yaxis=dict(title="Số GPU khả dụng", range=[0, max_gpus_y], rangemode="tozero", fixedrange=True),
+        )
+        st.plotly_chart(fig_gpu, use_container_width=True, config={"scrollZoom": False})
         st.dataframe(timeline, hide_index=True)
         st.dataframe(pd.DataFrame(result["results"])[["policy", "goodput", "cost_usd", "migrations", "rollbacks"]], hide_index=True)
         st.caption(f"Thông lượng hữu ích (goodput): {result['unit']}. Các GPU bị mất là chỉ số vị trí trong phút trước, không phải mã GPU vật lý.")
