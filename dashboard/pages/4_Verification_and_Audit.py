@@ -1,4 +1,4 @@
-"""Page 4: Automated Verification (18 Unit Tests & 14 JSON Audit)."""
+"""Phần 5 — Kiểm toán Dữ liệu Tự động, Giới hạn Phương pháp và Kết luận."""
 
 from __future__ import annotations
 
@@ -16,51 +16,80 @@ DASH_DIR = Path(__file__).resolve().parent.parent
 if str(DASH_DIR) not in sys.path:
     sys.path.insert(0, str(DASH_DIR))
 
-from ui_theme import render_callout, render_hero, render_kpis, setup_page
+from ui_theme import render_header, render_metrics, render_note, render_page_nav, render_section, setup_page
 
-setup_page("Kiểm toán & Xác minh · PARCAE", "✅")
+setup_page("Phần 5 · Kiểm toán & Kết luận — Parcae")
 
 MANIFEST_PATH = ROOT / "results" / "audit_manifest.json"
 
-render_hero(
-    "KIỂM TOÁN TÁI LẬP & TOÀN VẸN SỐ LIỆU",
-    "✅ Xác minh tự động & Kiểm toán độc lập 14 tệp kết quả JSON",
-    "Đảm bảo mọi con số hiển thị trên Dashboard và trong báo cáo đều hữu hạn, thỏa mãn bất biến bảo toàn GPU-seconds và khớp trực tiếp với tệp kết quả gốc.",
+render_header(
+    "PHẦN 5 TRÌNH BÀY · ĐỐI CHIẾU TÁI LẬP, GIỚI HẠN PHƯƠNG PHÁP VÀ KẾT LUẬN",
+    "Kiểm toán Độc lập Toàn bộ Kết quả Thực nghiệm và Tổng kết Đóng góp",
+    "Tổng hợp những kết luận rút ra từ quá trình tái hiện Parcae, ranh giới trung thực giữa mô phỏng và phần cứng thực tế, cùng bảng kiểm tra toàn vẹn 14 tệp dữ liệu gốc.",
 )
 
+render_section("5.1", "Tổng kết kết quả chính và ranh giới nghiên cứu")
+st.markdown(
+    """
+    <div class="concept-grid">
+        <div class="concept-card accent">
+            <div class="concept-title">1. Giá trị của chuyển cấu hình trực tiếp</div>
+            <div class="concept-body">
+                Tránh được chi phí hủy bước dở dang (<i>rollback</i>) của Varuna và không phải gánh 18%–20% tính toán dư thừa cố định như Bamboo, đặc biệt hiệu quả khi số lượng Spot GPU giảm xuống dưới độ sâu pipeline cố định.
+            </div>
+        </div>
+        <div class="concept-card">
+            <div class="concept-title">2. Hai mặt của dự báo chủ động</div>
+            <div class="concept-body">
+                Dự báo giúp chuẩn bị cấu hình bền vững trước khi mất máy, nhưng khi chuỗi biến động đảo chiều gắt (như ca 6 giờ <code>H6_CONT</code>), sai số ARIMA có thể làm giảm nhẹ thông lượng (-2,5%) so với phản ứng — được khắc phục bởi cổng <b>ParcaeGuard</b>.
+            </div>
+        </div>
+        <div class="concept-card muted">
+            <div class="concept-title">3. Ranh giới trung thực của mô phỏng</div>
+            <div class="concept-body">
+                Nhóm không thuê cụm 32 GPU V100 AWS thật để huấn luyện GPT-2/GPT-3 đầy đủ; phần hiệu năng cụm dựa trên phát lại dấu vết và bảng đo V100 công bố của tác giả, kết hợp kiểm chứng cơ chế cập nhật trọng số trên quy mô nhỏ.
+            </div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+render_section("5.2", "Bảng kiểm toán tự động 14 tệp dữ liệu thực nghiệm gốc")
+
 if not MANIFEST_PATH.exists():
-    st.warning("Chưa có `results/audit_manifest.json`. Hãy chạy `python tests/audit_all_results.py`.")
+    st.warning("Chưa tìm thấy tệp `results/audit_manifest.json`. Hãy chạy `python tests/audit_all_results.py`.")
 else:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     all_ok = bool(manifest.get("all_passed"))
     total_bytes = sum(rep.get("size_bytes", 0) for rep in manifest.get("files", {}).values())
 
-    render_kpis(
+    render_metrics(
         [
-            ("Tệp JSON đạt kiểm toán", f"{manifest['total_passed']} / {manifest['total_expected']}", "Không có NaN / Inf", "#10b981" if all_ok else "#ef4444"),
-            ("Bộ kiểm thử tự động", "18 / 18 Tests", "Macro · SimPy · Gloo · Xác suất", "#38bdf8"),
-            ("Tổng dung lượng dữ liệu kiểm toán", f"{total_bytes / 1024:.1f} KB", "Lưu vết trong results/raw/", "#a855f7"),
-            ("Trạng thái tổng thể", "HỢP LỆ 100%" if all_ok else "CẦN KIỂM TRA", "GitHub Actions CI Verified", "#10b981" if all_ok else "#f59e0b"),
+            ("Tệp kết quả đạt chuẩn", f"{manifest['total_passed']} / {manifest['total_expected']}", "Kiểm tra hữu hạn, không NaN / Inf"),
+            ("Kiểm thử đơn vị & tích hợp", "18 / 18 đạt", "Macro · SimPy DES · Gloo · Xác suất"),
+            ("Dung lượng kho kết quả", f"{total_bytes / 1024:.1f} KB", "Thư mục results/raw/"),
+            ("Trạng thái kiểm chứng CI", "Đạt 100%" if all_ok else "Cần kiểm tra", "GitHub Actions tự động xác nhận"),
         ]
     )
 
-    render_callout(
-        "<b>Các chốt kiểm tra tự động gồm:</b> (1) Bảo toàn tổng GPU-seconds trên mọi chính sách vĩ mô (sai lệch ≤ 10⁻⁴); "
-        "(2) Khớp công thức giải tích <code>1F1B</code> của SimPy với sai số tương đối &lt; 10⁻⁹; "
-        "(3) Tổng tỷ lệ thời gian trên biểu đồ Gantt 120s bằng 100%; "
+    render_note(
+        "<b>Các bất biến vật lý và toán học được kiểm tra tự động:</b> "
+        "(1) Bảo toàn tổng thời gian <i>GPU-seconds</i> trên mọi lượt chạy vĩ mô (sai lệch ≤ 10⁻⁴); "
+        "(2) Khớp công thức giải tích đường tới hạn <code>1F1B</code> của SimPy (sai số tương đối &lt; 10⁻⁹); "
+        "(3) Tổng tỷ lệ phân rã thời gian trên biểu đồ Gantt 120 giây bằng 100%; "
         "(4) Tính nhân quả nghiêm ngặt của <code>ParcaeGuard</code> và bất biến <code>Global Batch Size = 128</code> trên PyTorch Gloo."
     )
 
-    rows = []
-    for fname, rep in manifest["files"].items():
-        rows.append(
-            {
-                "Tệp kết quả gốc (results/raw/)": fname,
-                "Trạng thái": "✅ PASS" if rep["status"] == "PASS" else f"❌ {rep['status']}",
-                "Dung lượng (bytes)": rep.get("size_bytes", 0),
-                "Lỗi phát hiện": ", ".join(rep.get("errors", [])) or "Không có lỗi",
-            }
-        )
+    rows = [
+        {
+            "Tệp dữ liệu gốc (results/raw/)": fname,
+            "Kết quả kiểm toán": "Đạt (PASS)" if rep["status"] == "PASS" else rep["status"],
+            "Dung lượng (bytes)": rep.get("size_bytes", 0),
+            "Ghi chú lỗi": ", ".join(rep.get("errors", [])) or "Không có",
+        }
+        for fname, rep in manifest["files"].items()
+    ]
     st.dataframe(
         pd.DataFrame(rows),
         use_container_width=True,
@@ -69,3 +98,6 @@ else:
             "Dung lượng (bytes)": st.column_config.NumberColumn(format="%d"),
         },
     )
+
+st.divider()
+render_page_nav("app.py", label="← Quay về Phần 1: Trang mở đầu & Mô phỏng tương tác 32 GPU")

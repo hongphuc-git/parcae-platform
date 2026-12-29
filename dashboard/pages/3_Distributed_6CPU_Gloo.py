@@ -1,4 +1,4 @@
-"""Page 3: 6-CPU PyTorch Gloo Convergence & Elastic Gradient Accumulation."""
+"""Phần 4 — Thực nghiệm Huấn luyện Phân tán 6 Tiến trình CPU (PyTorch Gloo) & Tích lũy Gradient Co giãn."""
 
 from __future__ import annotations
 
@@ -19,15 +19,17 @@ if str(DASH_DIR) not in sys.path:
 
 from ui_theme import (
     POLICY_COLORS,
-    render_callout,
-    render_hero,
-    render_kpis,
+    render_header,
+    render_metrics,
+    render_note,
+    render_page_nav,
     render_plotly,
+    render_section,
     setup_page,
     style_plotly,
 )
 
-setup_page("Kiểm chứng 6-CPU PyTorch Gloo · PARCAE", "🧠")
+setup_page("Phần 4 · Thực nghiệm PyTorch Gloo 6-CPU — Parcae")
 
 RAW_DIR = ROOT / "results" / "raw"
 
@@ -40,19 +42,21 @@ def load_json(name: str):
 conv = load_json("gloo_6cpu_convergence.json")
 elastic = load_json("gloo_elastic_accum.json")
 
-render_hero(
-    "KIỂM CHỨNG CƠ CHẾ HUẤN LUYỆN THẬT · PYTORCH DISTRIBUTED (GLOO)",
-    "🧠 Nguyên mẫu 6 tiến trình CPU: Hội tụ & Tích lũy Gradient co giãn",
-    "Kiểm tra tính đúng đắn của phép truyền/ghép trọng số, đồng bộ gradient thật và cơ chế bù số bước tích lũy khi số nhánh dữ liệu co giãn D = 2 ↔ 1.",
+render_header(
+    "PHẦN 4 TRÌNH BÀY · KIỂM CHỨNG CƠ CHẾ TRÊN PYTORCH DISTRIBUTED (GLOO)",
+    "Thực nghiệm Chuyển Cấu hình trên 6 Tiến trình CPU và Tích lũy Gradient Co giãn",
+    "Kiểm tra tính đúng đắn toán học của việc ghép trọng số, đồng bộ đạo hàm thật và bảo toàn kích thước lô toàn cục (Global Batch Size) khi số nhánh song song thay đổi.",
 )
 
 if not conv or not elastic:
-    st.warning("Chưa có dữ liệu 6-CPU Gloo. Hãy chạy `multi_cpu_prototype.run_elastic_accum_eval`.")
+    st.warning("Chưa tìm thấy tệp dữ liệu thực nghiệm 6-CPU Gloo.")
 else:
-    render_callout(
-        "<b>Vì sao cần tầng kiểm chứng này?</b> Hai mức mô phỏng Vĩ mô và SimPy không tính đạo hàm thật. "
-        "Tại đây, PyTorch thực thi lan truyền xuôi/ngược và cập nhật trọng số thật trên 6 tiến trình. "
-        "Khi số nhánh giảm từ <b>D = 2 xuống D = 1</b>, cải tiến <b>Elastic Gradient Accumulation</b> tự động tăng gấp đôi số bước tích lũy để giữ bất biến <b>Global Batch Size = 128</b>."
+    render_section("4.1", "Vai trò kiểm chứng và Cải tiến 3 (Elastic Gradient Accumulation)")
+    render_note(
+        "<b>Ranh giới phương pháp:</b> Hai tầng mô phỏng Vĩ mô và Vi mô chỉ tính toán thời gian và sản lượng, không cập nhật trọng số mạng nơ-ron. "
+        "Do đó nhóm xây dựng nguyên mẫu 6 tiến trình PyTorch thực thi lan truyền xuôi/ngược thật trên mô hình thu nhỏ.<br>"
+        "<b>Cải tiến 3:</b> Khi cụm bị thu hồi làm số nhánh giảm từ <i>D = 2</i> xuống <i>D = 1</i>, nếu giữ nguyên số micro-batch mỗi nhánh thì <i>Global Batch Size</i> bị tụt một nửa (từ 128 xuống 64), làm lệch quỹ đạo tối ưu hóa. "
+        "Cơ chế <b>Elastic Gradient Accumulation</b> tự động nhân đôi số bước tích lũy gradient trước mỗi lần <code>optimizer.step()</code> để giữ bất biến <b>Global Batch Size = 128</b>."
     )
 
     el_run = elastic["runs"].get("Parcae-ElasticAccum", {})
@@ -61,27 +65,28 @@ else:
     l1_el = elastic["l1_loss_vs_ondemand"].get("Parcae-ElasticAccum", 0.0)
     l1_no = elastic["l1_loss_vs_ondemand"].get("Parcae-NoAccum", 0.0)
 
-    render_kpis(
+    render_metrics(
         [
-            ("Global Batch (ElasticAccum)", str(el_run.get("unique_global_batches", [128])), "Giữ cố định 128 mẫu/bước", "#10b981"),
-            ("Độ chính xác cuối", f"{el_run.get('final_accuracy_pct', 0.0):.1f}%", f"On-Demand: {od_run.get('final_accuracy_pct', 0.0):.1f}%", "#38bdf8"),
-            ("Độ lệch L1 Loss (Có bù lô)", f"{l1_el:.5f}", "Bám sát quỹ đạo On-Demand", "#a855f7"),
-            ("Độ lệch L1 Loss (Không bù)", f"{l1_no:.5f}", f"Batch tụt ở {no_run.get('unique_global_batches', [])}", "#f59e0b"),
+            ("Global Batch (Có bù tích lũy)", str(el_run.get("unique_global_batches", [128])), "Bất biến 128 mẫu / bước qua mọi lần co giãn"),
+            ("Global Batch (Không bù)", str(no_run.get("unique_global_batches", [])), "Bị sụt xuống 64 mẫu khi mất nhánh"),
+            ("Độ lệch L1 Loss (ElasticAccum)", f"{l1_el:.5f}", f"Accuracy cuối: {el_run.get('final_accuracy_pct', 0.0):.1f}%"),
+            ("Độ lệch L1 Loss (NoAccum)", f"{l1_no:.5f}", f"On-Demand chuẩn: {od_run.get('final_accuracy_pct', 0.0):.1f}%"),
         ]
     )
 
+    render_section("4.2", "Bảng đối chiếu hội tụ và quỹ đạo Loss qua các vòng tái cấu hình")
     rows = []
     for name, r in elastic["runs"].items():
         l1 = 0.0 if name == "On-Demand" else elastic["l1_loss_vs_ondemand"].get(name, 0.0)
         rows.append(
             {
-                "Chế độ chạy 6-CPU": name,
+                "Chế độ thực thi (6 tiến trình)": name,
                 "Thời gian chạy (s)": round(r["elapsed_s"], 2),
                 "Thông lượng (mẫu/s)": round(r["throughput_samples_per_s"], 1),
                 "Tập Global Batch ghi nhận": str(r["unique_global_batches"]),
-                "Accuracy cuối (%)": round(r["final_accuracy_pct"], 1),
-                "Loss cuối": round(r["final_loss"], 4),
-                "Sai khác L1 Loss vs On-Demand": round(l1, 5),
+                "Độ chính xác cuối (%)": round(r["final_accuracy_pct"], 1),
+                "Cross-Entropy Loss cuối": round(r["final_loss"], 4),
+                "Sai lệch L1 Loss so với On-Demand": round(l1, 5),
             }
         )
     st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
@@ -96,11 +101,11 @@ else:
                     y=r["round_losses"],
                     mode="lines+markers",
                     name=name,
-                    line=dict(width=2.5, color=POLICY_COLORS.get(name)),
+                    line=dict(width=2.3, color=POLICY_COLORS.get(name)),
                 )
             )
-        fig_l.update_layout(title="Quỹ đạo hàm mất mát (Cross-Entropy Loss) qua từng vòng", hovermode="x unified")
-        style_plotly(fig_l, height=350, x_title="Vòng huấn luyện", y_title="Cross-Entropy Loss", lock_positive_y=True)
+        fig_l.update_layout(title="Quỹ đạo hàm mất mát (Cross-Entropy Loss) theo vòng huấn luyện", hovermode="x unified")
+        style_plotly(fig_l, height=340, x_title="Vòng huấn luyện", y_title="Cross-Entropy Loss", lock_positive_y=True)
         render_plotly(fig_l)
 
     with c2:
@@ -112,16 +117,22 @@ else:
                     y=r["round_global_batches"],
                     mode="lines+markers",
                     name=name,
-                    line=dict(width=2.5, color=POLICY_COLORS.get(name)),
+                    line=dict(width=2.3, color=POLICY_COLORS.get(name)),
                 )
             )
         fig_b.update_layout(title="Kích thước lô toàn cục thực tế (Global Batch Size)", hovermode="x unified")
         style_plotly(
             fig_b,
-            height=350,
+            height=340,
             x_title="Vòng huấn luyện",
-            y_title="Số mẫu / Bước cập nhật Optimizer",
+            y_title="Số mẫu / Bước cập nhật trọng số",
             lock_positive_y=True,
             y_upper=150,
         )
         render_plotly(fig_b)
+
+st.divider()
+render_page_nav(
+    "pages/4_Verification_and_Audit.py",
+    label="Tiếp theo — Phần 5: Kiểm toán Độc lập 14 Tệp Kết quả, Giới hạn Nghiên cứu & Kết luận →",
+)

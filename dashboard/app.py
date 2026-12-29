@@ -1,4 +1,4 @@
-"""PARCAE Research Platform — Main Dashboard (Overview & Interactive 32-GPU Cluster)."""
+"""Phần 1 — Bài toán huấn luyện trên Spot GPU, chỉ tiêu Liveput & Mô phỏng tương tác 32 GPU."""
 
 from __future__ import annotations
 
@@ -23,16 +23,18 @@ from simulator.probability_experiment import compare_policies, single_preemption
 from ui_theme import (
     POLICY_COLORS,
     build_pipeline_card_html,
-    render_callout,
     render_gpu_rack,
-    render_hero,
-    render_kpis,
+    render_header,
+    render_metrics,
+    render_note,
+    render_page_nav,
     render_plotly,
+    render_section,
     setup_page,
     style_plotly,
 )
 
-setup_page("PARCAE Research Platform", "⚡")
+setup_page("Parcae — Mô phỏng và Kiểm chứng (UET.CN3126)")
 
 MANIFEST_PATH = ROOT / "results" / "audit_manifest.json"
 
@@ -43,29 +45,159 @@ def load_json(path: Path):
     return None
 
 
-render_hero(
-    "USENIX NSDI '24 REPRODUCTION · UET.CN3126 · NHÓM 3",
-    "⚡ PARCAE Research Platform — Zero Cloud Cost",
-    "Nền tảng mô phỏng đa mức (Vĩ mô 32 GPU + Vi mô SimPy 1F1B) và kiểm chứng huấn luyện phân tán 6-CPU PyTorch Gloo trên dấu vết Spot AWS thực tế (p3trace.csv).",
+render_header(
+    "ĐẠI HỌC QUỐC GIA HÀ NỘI · TRƯỜNG ĐẠI HỌC CÔNG NGHỆ · HỌC PHẦN UET.CN3126",
+    "Mô phỏng và Kiểm chứng Hệ thống Lập lịch Huấn luyện Học sâu Parcae trên Spot GPU",
+    "Phân tích cơ chế tối ưu hóa Liveput (USENIX NSDI '24), mô phỏng hai mức (Vĩ mô 32 GPU & Vi mô SimPy 1F1B) và thực nghiệm kiểm chứng PyTorch phân tán.",
+    authors="Nhóm thực hiện: Nguyễn Hồng Phúc (Khoa Công nghệ Thông tin) · Lê Ngô Đức Mạnh (Khoa Điện tử Viễn thông)",
 )
 
 manifest = load_json(MANIFEST_PATH)
-audit_val = f"{manifest['total_passed']}/{manifest['total_expected']}" if manifest else "Pending"
-audit_sub = "100% Đạt kiểm toán" if (manifest and manifest.get("all_passed")) else "Chờ kiểm tra"
+audit_val = f"{manifest['total_passed']}/{manifest['total_expected']} tệp JSON" if manifest else "Chờ kiểm tra"
+audit_note = "18/18 bài kiểm thử tự động đạt" if (manifest and manifest.get("all_passed")) else "Cần chạy audit"
 
-render_kpis(
+render_metrics(
     [
-        ("Cụm GPU Spot mô phỏng", "32 GPU", "Trace AWS p3.2xlarge (V100)", "#38bdf8"),
-        ("Tiến trình huấn luyện thật", "6 CPU", "PyTorch Gloo · Co giãn lô", "#10b981"),
-        ("Chi phí thuê Cloud", "$0", "Chạy cục bộ & Streamlit Cloud", "#a855f7"),
-        ("Kiểm toán dữ liệu gốc", audit_val, audit_sub, "#f59e0b"),
+        ("Đơn giá tham chiếu V100", "$0.918 vs $3.06/h", "Spot tiết kiệm ~70% so với On-Demand"),
+        ("Mức Vĩ mô (Macro)", "32 GPU · bước 60s", "5 mô hình DNN · Dấu vết AWS 12 giờ"),
+        ("Mức Vi mô (SimPy DES)", "1F1B + AllReduce", "Phân rã bubble, P2P & ngắt giữa bước"),
+        ("Thực nghiệm & Kiểm toán", audit_val, f"6 tiến trình PyTorch Gloo · {audit_note}"),
     ]
 )
 
-st.markdown("### 🎛️ Mô phỏng trực quan cụm 32 GPU: Kéo để tính lại ngay")
-render_callout(
-    "<b>Kịch bản 5 phút:</b> Phút 1 cụm chạy đủ <b>32 GPU</b>; đầu phút 2 nhà cung cấp đám mây bất ngờ thu hồi số GPU bạn chọn trên thanh trượt. "
-    "Cả 4 phương án (<b>Varuna, Bamboo, Parcae phản ứng, Parcae chủ động</b>) cùng chịu chung một sự cố để so sánh công bằng lượng dữ liệu xử lý được."
+# --- SLIDE 1.1: PROBLEM & RELATED APPROACHES ---
+render_section("1.1", "Đặt vấn đề và ba hướng tiếp cận chịu lỗi trên Spot GPU")
+st.markdown(
+    """
+    <div class="concept-grid">
+        <div class="concept-card muted">
+            <div class="concept-title">Varuna — Lưu & Nạp Checkpoint (Phản ứng)</div>
+            <div class="concept-body">
+                Định kỳ ghi toàn bộ trọng số và trạng thái tối ưu hóa ra kho lưu trữ. Khi mất dù chỉ một GPU đang chạy, toàn cụm phải dừng, hủy toàn bộ các bước chưa kịp lưu (<i>rollback</i>) và nạp lại từ đầu.
+            </div>
+        </div>
+        <div class="concept-card muted">
+            <div class="concept-title">Bamboo — Tính toán dư thừa trên Pipeline cố định</div>
+            <div class="concept-body">
+                Mỗi GPU giữ kèm bản sao tầng kế tiếp và tính lặp trong mọi bước huấn luyện (tốn thêm <b>18%–20%</b> khối lượng tính toán). Do giữ cứng độ sâu pipeline <i>P</i>, hệ thống bị đình trệ hoàn toàn khi số máy còn lại thấp hơn <i>P</i>.
+            </div>
+        </div>
+        <div class="concept-card accent">
+            <div class="concept-title">Parcae — Chuyển cấu hình chủ động theo Liveput</div>
+            <div class="concept-body">
+                Không tính dư ở trạng thái bình thường. Dự báo biến động số lượng GPU theo từng phút và chủ động chuyển sang cấu hình <i>(D, P)</i> có <b>thông lượng kỳ vọng sau sự cố (Liveput)</b> cao nhất qua truyền trạng thái P2P 3 cấp.
+            </div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# --- SLIDE 1.2: LIVEPUT & FIGURE 3 ---
+render_section("1.2", "Chỉ tiêu Liveput: Vì sao tốc độ tĩnh cao nhất chưa hẳn bền vững nhất?")
+
+c_eq, c_fig3 = st.columns([1.05, 1.35], gap="large")
+with c_eq:
+    st.markdown("**Định nghĩa thông lượng kỳ vọng dưới phân phối thu hồi $V$:**")
+    st.latex(r"\mathrm{Liveput}(D, P, V) = \mathbb{E}_{\vec{v} \sim V}\!\left[\mathrm{Throughput}(D_{\vec{v}}, P_{\vec{v}})\right]")
+    render_note(
+        "<b>Ví dụ 6 GPU (Hình 3 bài báo gốc):</b><br>"
+        "• <b>Cấu hình A (D = 2, P = 3):</b> 2 nhánh dài 3 GPU, mỗi nhánh 50 mẫu/s → đủ máy đạt <b>100 mẫu/s</b>.<br>"
+        "• <b>Cấu hình B (D = 3, P = 2):</b> 3 nhánh ngắn 2 GPU, mỗi nhánh 30 mẫu/s → đủ máy đạt <b>90 mẫu/s</b>.<br>"
+        "Khi mất ngẫu nhiên <i>k = 1</i> hoặc <i>2</i> GPU mà chưa kịp chia lại tầng, một nhánh chỉ còn sống nếu không mất GPU nào trong nhánh. Cấu hình B có nhánh ngắn hơn nên giữ được kỳ vọng thông lượng cao hơn hẳn."
+    )
+
+
+def _fig3_tput(d: int, p: int) -> float:
+    return (50.0 * d) if p == 3 else ((30.0 * d) if p == 2 else 0.0)
+
+
+rows_f3 = [
+    {
+        "Số GPU mất (k)": k,
+        "Cấu hình A (D=2, P=3)": round(compute_exact_liveput(2, 3, k, _fig3_tput), 1),
+        "Cấu hình B (D=3, P=2)": round(compute_exact_liveput(3, 2, k, _fig3_tput), 1),
+    }
+    for k in (0, 1, 2)
+]
+df_f3 = pd.DataFrame(rows_f3)
+
+with c_fig3:
+    fig3 = go.Figure()
+    fig3.add_trace(
+        go.Bar(
+            name="Cấu hình A: D=2, P=3 (Tĩnh nhanh hơn)",
+            x=[f"k = {k}" for k in df_f3["Số GPU mất (k)"]],
+            y=df_f3["Cấu hình A (D=2, P=3)"],
+            marker_color="#94a3b8",
+            text=df_f3["Cấu hình A (D=2, P=3)"],
+            textposition="outside",
+        )
+    )
+    fig3.add_trace(
+        go.Bar(
+            name="Cấu hình B: D=3, P=2 (Liveput cao hơn khi mất máy)",
+            x=[f"k = {k}" for k in df_f3["Số GPU mất (k)"]],
+            y=df_f3["Cấu hình B (D=3, P=2)"],
+            marker_color="#0d6e6e",
+            text=df_f3["Cấu hình B (D=3, P=2)"],
+            textposition="outside",
+        )
+    )
+    fig3.update_layout(barmode="group")
+    style_plotly(
+        fig3,
+        height=265,
+        x_title="Số GPU bị thu hồi đồng thời (k)",
+        y_title="Liveput kỳ vọng (mẫu/giây)",
+        lock_positive_y=True,
+        y_upper=118,
+    )
+    render_plotly(fig3)
+    st.dataframe(df_f3, use_container_width=True, hide_index=True)
+
+# --- SLIDE 1.3: 60-SECOND CONTROL LOOP ---
+render_section("1.3", "Vòng lặp ra quyết định mỗi 60 giây trong bộ mô phỏng Vĩ mô")
+st.markdown(
+    """
+    <div class="arch-flow">
+        <div class="arch-step">
+            <div class="arch-tag">Bước 1 · Predictor</div>
+            <div class="arch-name">Dự báo chuỗi thời gian ARIMA(1,1,0)</div>
+            <div class="arch-desc">
+                Quan sát 12 phút gần nhất, làm phẳng gai nhiễu ngắn hạn và dự báo quỹ đạo số lượng GPU khả dụng trong chân trời <i>I = 12</i> phút kế tiếp.
+            </div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-step">
+            <div class="arch-tag">Bước 2 · Transition Estimator</div>
+            <div class="arch-name">Lấy mẫu Monte Carlo & Di chuyển 3 cấp</div>
+            <div class="arch-desc">
+                Lấy mẫu ngẫu nhiên các tổ hợp vị trí mất máy để phân loại cấp di chuyển (<i>Intra-stage</i>, <i>Inter-stage P2P</i>, <i>Chia lại tầng</i> hoặc <i>ParcaePS</i>), ước lượng xác suất sống sót <i>p̂</i> và thời gian chuyển <i>ĉ</i>.
+            </div>
+        </div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-step">
+            <div class="arch-tag">Bước 3 · Liveput Optimizer</div>
+            <div class="arch-name">Quy hoạch động chân trời trượt</div>
+            <div class="arch-desc">
+                Cực đại hóa tổng sản lượng kỳ vọng qua <i>I</i> khoảng 60 giây sau khi trừ thời gian gián đoạn chuyển cấu hình; chỉ thực thi bước đầu tiên rồi quan sát lại ở phút kế tiếp.
+            </div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.latex(
+    r"G_i(a, b) = \hat{p}_{a \to b}\,q(b)\,\max\!\big(0,\,T - (\hat{c}_{a \to b} + r_{i-1})\big), \qquad "
+    r"F_i(b) = \max_{a}\!\big[F_{i-1}(a) + G_i(a, b)\big]"
+)
+
+# --- SLIDE 1.4: LIVE INTERACTIVE 32-GPU DEMO ---
+render_section("1.4", "Mô phỏng tương tác trên cụm 32 GPU: Tái cấu hình và sản lượng 5 phút")
+render_note(
+    "<b>Thiết lập kịch bản trình diễn:</b> Phút 1 cụm khởi chạy với đủ <b>32 GPU</b>; đầu phút 2 nhà cung cấp thu hồi đúng số lượng GPU được chọn bên dưới. "
+    "Cả bốn phương án chịu chung một tập vị trí GPU bị mất để đối chiếu trực tiếp cách xếp lại pipeline và tổn thất tiến độ (mô phỏng vĩ mô từ bảng đo V100 của tác giả, không huấn luyện trọng số thật)."
 )
 
 
@@ -78,22 +210,22 @@ def slider_run(model_key: str, count: int):
 col_ctrl1, col_ctrl2 = st.columns([1.05, 1.95], gap="large")
 with col_ctrl1:
     model_key = st.selectbox(
-        "Chọn mô hình học sâu (DNN)",
+        "Mô hình đánh giá",
         ALL_MODEL_KEYS,
         index=ALL_MODEL_KEYS.index("gpt-1.5b"),
         format_func=lambda k: build_model_spec(k).display_name,
     )
-    preempted_count = st.slider("Giả lập số Spot GPU bị thu hồi ở đầu phút 2", 0, 32, 4)
+    preempted_count = st.slider("Số lượng Spot GPU bị thu hồi tại đầu Phút 2", 0, 32, 4)
     avail_gpus = 32 - preempted_count
     model = build_model_spec(model_key)
     bamboo_stalled = avail_gpus < model.bamboo_default_pp
 
-    with st.spinner("Đang tính lại mô phỏng 5 phút..."):
+    with st.spinner("Đang tính lại mô phỏng..."):
         victims, results = slider_run(model_key, preempted_count)
         _, baseline = slider_run(model_key, 0)
 
     chosen = st.selectbox(
-        "Xem bố trí pipeline của phương án",
+        "Phương án hiển thị trên sơ đồ nút & pipeline",
         [r["policy"] for r in results],
         index=2,
     )
@@ -104,52 +236,52 @@ with col_ctrl1:
 
     st.markdown(
         f"""
-        <div class="stat-strip">
-            <div class="stat-box"><div class="num" style="color:#38bdf8">{active_after}</div><div class="lbl">Trong pipeline</div></div>
-            <div class="stat-box"><div class="num" style="color:#10b981">{spare_after}</div><div class="lbl">Ngoài pipeline</div></div>
-            <div class="stat-box"><div class="num" style="color:#f87171">{preempted_count}</div><div class="lbl">Bị thu hồi</div></div>
+        <div class="count-grid">
+            <div class="count-cell"><div class="v">{active_after}</div><div class="k">Trong pipeline</div></div>
+            <div class="count-cell"><div class="v">{spare_after}</div><div class="k">Ngoài pipeline</div></div>
+            <div class="count-cell"><div class="v">{preempted_count}</div><div class="k">Bị thu hồi</div></div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    after_str = f"{after[0]}×{after[1]}" if active_after > 0 else "Tạm dừng (0×0)"
+    after_str = f"D={after[0]}, P={after[1]}" if active_after > 0 else "Tạm dừng (0×0)"
     st.markdown(
-        f"**Chuyển đổi cấu hình ({chosen}):** `{before[0]}×{before[1]}` → **`{after_str}`** "
-        f"*(số nhánh song song D × độ sâu pipeline P)*"
+        f"**Cấu hình `{chosen}`:** `D={before[0]}, P={before[1]}` → **`{after_str}`**"
     )
 
     if bamboo_stalled:
-        st.warning(
-            f"Bamboo cần cố định P = {model.bamboo_default_pp} GPU/nhánh → **TẠM DỪNG (0 {model.unit_label})** khi chỉ còn {avail_gpus} GPU."
+        render_note(
+            f"<b>Trạng thái Bamboo:</b> Yêu cầu cố định P = {model.bamboo_default_pp} GPU/nhánh nên <b>tạm dừng hoàn toàn (0 {model.unit_label})</b> khi cụm chỉ còn {avail_gpus} GPU.",
+            caution=True,
         )
     else:
-        st.info(
-            f"Bamboo giữ cứng P = {model.bamboo_default_pp} GPU/nhánh và chịu **+{int(model.bamboo_redundant_overhead * 100)}%** chi phí tính toán dự phòng."
+        render_note(
+            f"<b>Trạng thái Bamboo:</b> Duy trì P = {model.bamboo_default_pp} cố định và chịu <b>+{int(model.bamboo_redundant_overhead * 100)}%</b> chi phí tính toán dự phòng ở mọi bước."
         )
 
 with col_ctrl2:
     render_gpu_rack(victims, after, total_gpus=32)
 
-st.markdown("#### 🔗 Cách chia nhánh Pipeline trước và ngay sau thu hồi")
+st.markdown("**Sơ đồ phân nhánh Pipeline trước và ngay sau thời điểm thu hồi**")
 survivors = [gpu for gpu in range(32) if gpu not in victims]
 left, right = st.columns(2, gap="medium")
 with left:
     st.markdown(
-        build_pipeline_card_html("Phút 1 · Trước thu hồi", before, list(range(32)), victims),
+        build_pipeline_card_html("Phút 1 — Trước sự cố", before, list(range(32)), victims),
         unsafe_allow_html=True,
     )
-    st.caption("Dấu ✕ màu đỏ đánh dấu các vị trí GPU sẽ bị đám mây thu hồi ở đầu phút 2.")
+    st.caption("Các ô gạch ngang màu đỏ là những vị trí GPU bị thu hồi khi bước sang Phút 2.")
 with right:
     st.markdown(
-        build_pipeline_card_html("Phút 2 · Ngay sau thu hồi", after, survivors),
+        build_pipeline_card_html("Phút 2 — Sau tái cấu hình", after, survivors),
         unsafe_allow_html=True,
     )
     st.caption(
-        "Số nhánh D × số tầng P là kết quả từ bộ mô phỏng vĩ mô; thứ tự ID GPU cụ thể sau thu hồi được xếp minh họa theo danh sách máy còn sống."
+        "Cặp (D, P) là đầu ra trực tiếp của bộ mô phỏng vĩ mô; chỉ số ID gắn vào từng tầng sau thu hồi được đánh thứ tự minh họa theo tập máy còn lại."
     )
 
-with st.expander("📋 Xem cấu hình D × P chi tiết của cả 4 phương án qua 5 phút"):
+with st.expander("Xem bảng cấu hình (D × P) của cả 4 phương án qua 5 phút"):
     cfg_df = pd.DataFrame(
         {
             r["policy"]: [f"{d} × {p}" if (d and p) else "Tạm dừng" for d, p in r["configuration"]]
@@ -159,7 +291,7 @@ with st.expander("📋 Xem cấu hình D × P chi tiết của cả 4 phương �
     )
     st.dataframe(cfg_df, use_container_width=True)
 
-st.markdown("#### 📈 So sánh sản lượng & tốc độ xử lý qua từng phút")
+st.markdown("**Bảng tổng hợp sản lượng và đồ thị tiến độ theo từng phút**")
 unit = "token" if model.unit_label == "tok/s" else "ảnh"
 ref = {row["policy"]: row for row in baseline}
 rows = []
@@ -173,54 +305,24 @@ for row in results:
     rows.append(
         {
             "Phương án": name,
-            f"Tổng {unit} xử lý": round(row["total_units"]),
-            f"{unit.capitalize()} giảm so với không mất máy": round(ref[name]["total_units"] - row["total_units"]),
+            f"Tổng {unit} hoàn thành": round(row["total_units"]),
+            f"Độ hụt so với mốc 0 thu hồi ({unit})": round(ref[name]["total_units"] - row["total_units"]),
             f"Thông lượng TB ({unit}/s)": round(row["goodput"], 1),
-            "Chi phí mô phỏng (USD)": round(row["cost_usd"], 4),
+            "Chi phí (USD)": round(row["cost_usd"], 4),
             "Số lần tái cấu hình": row["migrations"],
-            "Quay lại checkpoint": row["rollbacks"],
+            "Số lần rollback": row["rollbacks"],
         }
     )
-
-best_row = max(results, key=lambda r: r["total_units"])
-render_kpis(
-    [
-        (
-            "Dẫn đầu sản lượng 5 phút",
-            best_row["policy"],
-            f"{round(best_row['total_units']):,} {unit}",
-            POLICY_COLORS.get(best_row["policy"], "#38bdf8"),
-        ),
-        (
-            f"Thông lượng {best_row['policy']}",
-            f"{best_row['goodput']:,.1f} {unit}/s",
-            f"Tái cấu hình: {best_row['migrations']} lần",
-            "#10b981",
-        ),
-        (
-            "Parcae-Reactive",
-            f"{round(next(r['total_units'] for r in results if r['policy'] == 'Parcae-Reactive')):,} {unit}",
-            "Không cần rollback S3",
-            "#38bdf8",
-        ),
-        (
-            "Varuna (Checkpoint S3)",
-            f"{round(next(r['total_units'] for r in results if r['policy'] == 'Varuna')):,} {unit}",
-            f"Rollback: {next(r['rollbacks'] for r in results if r['policy'] == 'Varuna')} lần",
-            "#ef4444",
-        ),
-    ]
-)
 
 st.dataframe(
     pd.DataFrame(rows),
     use_container_width=True,
     hide_index=True,
     column_config={
-        f"Tổng {unit} xử lý": st.column_config.NumberColumn(format="%d"),
-        f"{unit.capitalize()} giảm so với không mất máy": st.column_config.NumberColumn(format="%d"),
+        f"Tổng {unit} hoàn thành": st.column_config.NumberColumn(format="%d"),
+        f"Độ hụt so với mốc 0 thu hồi ({unit})": st.column_config.NumberColumn(format="%d"),
         f"Thông lượng TB ({unit}/s)": st.column_config.NumberColumn(format="%.1f"),
-        "Chi phí mô phỏng (USD)": st.column_config.NumberColumn(format="$%.4f"),
+        "Chi phí (USD)": st.column_config.NumberColumn(format="$%.4f"),
     },
 )
 
@@ -233,8 +335,8 @@ for pol_name, vals in series.items():
             y=vals,
             mode="lines+markers",
             name=pol_name,
-            line=dict(width=2.8, color=POLICY_COLORS.get(pol_name, "#38bdf8")),
-            marker=dict(size=8),
+            line=dict(width=2.4, color=POLICY_COLORS.get(pol_name, "#162e52")),
+            marker=dict(size=7),
             hovertemplate=f"Phút %{{x}}<br><b>{pol_name}</b>: %{{y:,.0f}} {unit}<extra></extra>",
         )
     )
@@ -244,76 +346,17 @@ fig_min.update_xaxes(tickmode="array", tickvals=minutes_x)
 fig_min.update_layout(hovermode="x unified")
 style_plotly(
     fig_min,
-    height=360,
-    x_title="Phút mô phỏng",
-    y_title=f"Số {unit} xử lý trong phút",
+    height=350,
+    x_title="Phút trong kịch bản mô phỏng",
+    y_title=f"Sản lượng hoàn thành mỗi phút ({unit})",
     lock_positive_y=True,
     y_upper=y_upper,
     y_tickformat=",d",
 )
 render_plotly(fig_min)
-st.caption(
-    "Trục tung cố định từ 0 trở lên (số dương). Ở cột 'giảm so với không mất máy', giá trị âm (nếu có) nghĩa là phương án đó xử lý được nhiều dữ liệu hơn mốc không thu hồi."
-)
-st.page_link(
-    "pages/1_Macro_Simulation.py",
-    label="👉 Mở phòng thử nghiệm thu hồi nhiều đợt theo xác suất & xem công thức chi tiết (Macro Simulation)",
-)
 
 st.divider()
-st.markdown("### 💡 Ví dụ kinh điển Hình 3: Vì sao Liveput ưu tiên pipeline nông `{D=3, P=2}` thay vì `{D=2, P=3}`?")
-render_callout(
-    "Trên 6 GPU, cấu hình <b>A {D=2, P=3}</b> đạt tốc độ tĩnh cao hơn khi đủ máy (<b>100</b> so với <b>90 mẫu/s</b>). "
-    "Tuy nhiên mỗi nhánh của A dài 3 GPU nên rất dễ đứt dây chuyền khi mất 1–2 máy; cấu hình <b>B {D=3, P=2}</b> chia thành 3 nhánh ngắn nên giữ được thông lượng kỳ vọng (<b>Liveput</b>) cao hơn hẳn khi xảy ra thu hồi."
+render_page_nav(
+    "pages/1_Macro_Simulation.py",
+    label="Tiếp theo — Phần 2: Mô phỏng Vĩ mô trên dấu vết AWS 1h/6h/12h, Thay số công thức & Cải tiến ParcaeGuard →",
 )
-
-
-def _fig3_tput(d: int, p: int) -> float:
-    return (50.0 * d) if p == 3 else ((30.0 * d) if p == 2 else 0.0)
-
-
-rows_f3 = [
-    {
-        "Số GPU bị mất (k)": k,
-        "Cấu hình A {D=2, P=3} (mẫu/s)": round(compute_exact_liveput(2, 3, k, _fig3_tput), 1),
-        "Cấu hình B {D=3, P=2} (mẫu/s)": round(compute_exact_liveput(3, 2, k, _fig3_tput), 1),
-    }
-    for k in (0, 1, 2)
-]
-df_f3 = pd.DataFrame(rows_f3)
-c_t, c_p = st.columns([1.05, 1.95], gap="large")
-with c_t:
-    st.dataframe(df_f3, use_container_width=True, hide_index=True)
-with c_p:
-    fig = go.Figure()
-    fig.add_trace(
-        go.Bar(
-            name="Cấu hình A {D=2, P=3} (Tĩnh nhanh hơn)",
-            x=df_f3["Số GPU bị mất (k)"],
-            y=df_f3["Cấu hình A {D=2, P=3} (mẫu/s)"],
-            marker_color="#64748b",
-            text=df_f3["Cấu hình A {D=2, P=3} (mẫu/s)"],
-            textposition="outside",
-        )
-    )
-    fig.add_trace(
-        go.Bar(
-            name="Cấu hình B {D=3, P=2} (Liveput bền hơn)",
-            x=df_f3["Số GPU bị mất (k)"],
-            y=df_f3["Cấu hình B {D=3, P=2} (mẫu/s)"],
-            marker_color="#10b981",
-            text=df_f3["Cấu hình B {D=3, P=2} (mẫu/s)"],
-            textposition="outside",
-        )
-    )
-    fig.update_layout(barmode="group")
-    fig.update_xaxes(tickmode="array", tickvals=[0, 1, 2])
-    style_plotly(
-        fig,
-        height=300,
-        x_title="Số GPU bị thu hồi ngẫu nhiên (k)",
-        y_title="Thông lượng kỳ vọng Liveput (mẫu/s)",
-        lock_positive_y=True,
-        y_upper=118,
-    )
-    render_plotly(fig)

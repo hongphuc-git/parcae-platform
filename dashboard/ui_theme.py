@@ -1,4 +1,4 @@
-"""Shared visual theme, CSS components, and Plotly styling for PARCAE Research Platform."""
+"""Academic presentation & live-simulation theme (Beamer / LaTeX editorial style, projector-ready)."""
 
 from __future__ import annotations
 
@@ -9,415 +9,542 @@ import plotly.graph_objects as go
 import streamlit as st
 
 
+# Sober, high-contrast academic palette matching the LaTeX report (Navy #162E52, Teal #0D6E6E)
 POLICY_COLORS: Dict[str, str] = {
-    "On-Demand": "#94a3b8",
-    "Varuna": "#ef4444",
-    "Bamboo": "#f59e0b",
-    "Parcae-Reactive": "#38bdf8",
-    "Parcae-Proactive": "#10b981",
-    "ParcaeGuard": "#a855f7",
-    "Parcae-Ideal": "#e2e8f0",
-    "Parcae-ElasticAccum": "#10b981",
-    "Parcae-NoAccum": "#f59e0b",
-    "Checkpoint-Restart": "#ef4444",
+    "On-Demand": "#64748b",
+    "Varuna": "#b91c1c",
+    "Bamboo": "#b45309",
+    "Parcae-Reactive": "#1d4ed8",
+    "Parcae-Proactive": "#0d6e6e",
+    "ParcaeGuard": "#4338ca",
+    "Parcae-Ideal": "#0f172a",
+    "Parcae-ElasticAccum": "#0d6e6e",
+    "Parcae-NoAccum": "#b45309",
+    "Checkpoint-Restart": "#b91c1c",
 }
 
 
 THEME_CSS = """
 <style>
-/* Layout spacing */
 .block-container {
     padding-top: 1.6rem !important;
-    padding-bottom: 2.5rem !important;
-    max-width: 1320px !important;
+    padding-bottom: 2.8rem !important;
+    max-width: 1260px !important;
 }
 
-/* Hero banner */
-.parcae-hero {
-    background: linear-gradient(135deg, rgba(17, 28, 51, 0.96) 0%, rgba(12, 34, 61, 0.92) 60%, rgba(15, 45, 74, 0.88) 100%);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    border-radius: 16px;
-    padding: 1.35rem 1.6rem;
-    margin-bottom: 1.15rem;
-    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45);
+/* Academic title block (replaces cover/header slide) */
+.pres-header {
+    border-bottom: 2px solid #162e52;
+    padding-bottom: 0.95rem;
+    margin-bottom: 1.35rem;
 }
-.parcae-badge {
-    display: inline-block;
-    background: rgba(56, 189, 248, 0.14);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 999px;
-    padding: 0.2rem 0.72rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-    margin-bottom: 0.55rem;
+.pres-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #162e52;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
 }
-.parcae-hero h1 {
+.pres-header h1 {
     margin: 0 0 0.35rem 0 !important;
     padding: 0 !important;
-    font-size: 1.75rem !important;
+    font-size: 1.72rem !important;
     font-weight: 700 !important;
-    color: #f8fafc !important;
-    line-height: 1.25 !important;
+    color: #0f172a !important;
+    line-height: 1.26 !important;
 }
-.parcae-hero p {
+.pres-sub {
     margin: 0 !important;
-    color: #cbd5e1 !important;
-    font-size: 0.94rem !important;
-    line-height: 1.5 !important;
+    color: #334155 !important;
+    font-size: 0.96rem !important;
+    line-height: 1.52 !important;
+}
+.pres-authors {
+    margin-top: 0.55rem;
+    font-size: 0.85rem;
+    color: #475569;
 }
 
-/* KPI cards */
-.kpi-grid {
+/* Numbered slide-section divider */
+.sec-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 0.38rem;
+    margin: 1.65rem 0 0.85rem 0;
+}
+.sec-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: #162e52;
+    padding: 0.14rem 0.48rem;
+    border-radius: 3px;
+}
+.sec-text {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: #162e52;
+}
+
+/* Clean metric strip */
+.metric-strip {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.85rem;
+    gap: 0.8rem;
     margin-bottom: 1.2rem;
 }
-.kpi-card {
-    background: rgba(17, 28, 51, 0.82);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-top: 3px solid var(--accent, #38bdf8);
-    border-radius: 12px;
-    padding: 0.95rem 1.1rem;
+.metric-cell {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
 }
-.kpi-label {
-    color: #94a3b8;
-    font-size: 0.78rem;
+.metric-lbl {
+    color: #475569;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
 }
-.kpi-value {
-    color: #f8fafc;
-    font-size: 1.65rem;
+.metric-val {
+    color: #0f172a;
+    font-size: 1.44rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    margin: 0.2rem 0 0.25rem 0;
+    margin: 0.2rem 0 0.15rem 0;
     line-height: 1.2;
 }
-.kpi-sub {
-    display: inline-block;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--accent, #38bdf8);
-    background: rgba(15, 23, 42, 0.65);
-    padding: 0.14rem 0.52rem;
-    border-radius: 6px;
+.metric-note {
+    font-size: 0.8rem;
+    color: #64748b;
 }
 
-/* Callout box */
-.parcae-callout {
-    background: rgba(15, 23, 42, 0.72);
-    border-left: 4px solid #38bdf8;
-    border-top: 1px solid rgba(148, 163, 184, 0.16);
-    border-right: 1px solid rgba(148, 163, 184, 0.16);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    border-radius: 10px;
-    padding: 0.8rem 1.05rem;
-    margin: 0.55rem 0 1rem 0;
-    color: #e2e8f0;
-    font-size: 0.9rem;
+/* Slide comparison / concept cards */
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.85rem;
+    margin: 0.65rem 0 1.15rem 0;
+}
+.concept-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #162e52;
+    border-radius: 4px;
+    padding: 0.9rem 1.05rem;
+}
+.concept-card.muted {
+    border-top-color: #94a3b8;
+    background: #f8fafc;
+}
+.concept-card.accent {
+    border-top-color: #0d6e6e;
+}
+.concept-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+.concept-body {
+    font-size: 0.88rem;
+    color: #334155;
     line-height: 1.52;
 }
-.parcae-callout.warn {
-    border-left-color: #f59e0b;
-    background: rgba(41, 29, 12, 0.38);
+
+/* Architecture pipeline diagram (ARIMA -> Monte Carlo -> DP) */
+.arch-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 0.65rem 0 1.1rem 0;
+}
+@media (max-width: 900px) {
+    .arch-flow {
+        grid-template-columns: 1fr;
+    }
+    .arch-arrow {
+        display: none;
+    }
+}
+.arch-step {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 0.8rem 0.95rem;
+}
+.arch-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: #0d6e6e;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+}
+.arch-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.28rem;
+}
+.arch-desc {
+    font-size: 0.84rem;
+    color: #334155;
+    line-height: 1.48;
+}
+.arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #64748b;
+    padding: 0 0.15rem;
 }
 
-/* 32-GPU uniform CSS grid rack */
-.rack-header {
+/* Technical note / finding box */
+.tech-note {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid #162e52;
+    border-radius: 3px;
+    padding: 0.75rem 1rem;
+    margin: 0.45rem 0 1rem 0;
+    color: #1e293b;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+.tech-note.caution {
+    border-left-color: #b45309;
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #451a03;
+}
+
+/* 32-GPU technical node matrix */
+.rack-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: #0f172a;
 }
-.rack-legend {
+.rack-key {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 0.9rem;
     font-size: 0.8rem;
-    color: #cbd5e1;
+    color: #334155;
 }
-.legend-item {
+.key-item {
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
+    gap: 0.35rem;
 }
-.legend-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
+.key-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
     display: inline-block;
+    border: 1px solid transparent;
 }
-.gpu-rack-grid {
+.gpu-matrix {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 7px;
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 14px;
-    padding: 12px;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 10px;
 }
 @media (max-width: 768px) {
-    .gpu-rack-grid {
+    .gpu-matrix {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
-.gpu-tile {
-    border-radius: 8px;
-    padding: 8px 4px;
+.node-cell {
+    border-radius: 3px;
+    padding: 7px 4px;
     text-align: center;
-    min-height: 58px;
+    min-height: 54px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     font-variant-numeric: tabular-nums;
-    border: 1px solid transparent;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-.gpu-tile.active {
-    background: linear-gradient(180deg, rgba(14, 165, 233, 0.28), rgba(2, 132, 199, 0.18));
-    border-color: rgba(56, 189, 248, 0.55);
-    color: #f0f9ff;
+.node-cell.active {
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
+    color: #1e3a8a;
 }
-.gpu-tile.spare {
-    background: linear-gradient(180deg, rgba(16, 185, 129, 0.2), rgba(15, 118, 110, 0.14));
-    border-color: rgba(52, 211, 153, 0.45);
-    color: #d1fae5;
+.node-cell.spare {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
 }
-.gpu-tile.lost {
-    background: linear-gradient(180deg, rgba(239, 68, 68, 0.32), rgba(185, 28, 28, 0.22));
-    border-color: rgba(248, 113, 113, 0.65);
-    color: #fee2e2;
+.node-cell.lost {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
 }
-.gpu-tile .gpu-id {
+.node-id {
     font-size: 0.78rem;
     font-weight: 700;
     line-height: 1.15;
 }
-.gpu-tile .gpu-role {
-    font-size: 0.65rem;
+.node-state {
+    font-family: sans-serif;
+    font-size: 0.66rem;
     font-weight: 600;
-    opacity: 0.92;
-    margin-top: 3px;
+    margin-top: 2px;
     line-height: 1.1;
 }
 
-/* Pipeline visual card */
-.pipe-card {
-    background: rgba(17, 28, 51, 0.76);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 13px;
-    padding: 0.95rem 1.05rem;
+/* Pipeline topology specification panel */
+.topo-panel {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 0.9rem 1rem;
     height: 100%;
 }
-.pipe-card-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #f8fafc;
-    margin-bottom: 0.65rem;
+.topo-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.6rem;
 }
-.pipe-dim-pill {
-    background: rgba(56, 189, 248, 0.16);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 999px;
-    padding: 0.12rem 0.6rem;
-    font-size: 0.76rem;
+.topo-title {
+    font-size: 0.92rem;
     font-weight: 700;
+    color: #0f172a;
 }
-.branch-row {
+.topo-spec {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #162e52;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 0.12rem 0.48rem;
+    border-radius: 3px;
+}
+.topo-branch {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 5px;
-    padding: 0.42rem 0.55rem;
-    margin-bottom: 0.42rem;
-    background: rgba(11, 17, 32, 0.55);
-    border: 1px solid rgba(148, 163, 184, 0.12);
-    border-radius: 9px;
+    gap: 4px;
+    padding: 0.38rem 0.48rem;
+    margin-bottom: 0.38rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 3px;
 }
-.branch-tag {
-    background: rgba(56, 189, 248, 0.18);
-    color: #bae6fd;
-    font-size: 0.73rem;
+.topo-bname {
+    font-size: 0.76rem;
     font-weight: 700;
-    padding: 0.18rem 0.5rem;
-    border-radius: 6px;
-    margin-right: 3px;
-    white-space: nowrap;
+    color: #162e52;
+    min-width: 60px;
 }
-.stage-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 0.16rem 0.46rem;
-    border-radius: 6px;
+.topo-stage {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.73rem;
-    font-weight: 600;
-    background: rgba(30, 41, 59, 0.92);
-    border: 1px solid rgba(125, 211, 252, 0.3);
-    color: #e0f2fe;
+    padding: 0.13rem 0.4rem;
+    border-radius: 2px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
     white-space: nowrap;
 }
-.stage-chip.lost {
-    background: rgba(127, 29, 29, 0.55);
-    border-color: rgba(248, 113, 113, 0.75);
-    color: #fecaca;
+.topo-stage.lost {
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #991b1b;
+    text-decoration: line-through;
 }
-.stage-arrow {
+.topo-sep {
     color: #64748b;
-    font-size: 0.75rem;
-    font-weight: 700;
+    font-size: 0.74rem;
 }
-.spare-bar {
-    margin-top: 0.5rem;
-    padding: 0.38rem 0.6rem;
-    border-radius: 8px;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px dashed rgba(52, 211, 153, 0.4);
-    color: #a7f3d0;
-    font-size: 0.77rem;
+.topo-unassigned {
+    margin-top: 0.45rem;
+    padding: 0.38rem 0.52rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 0.78rem;
 }
 
-/* Status pills inside controls */
-.stat-strip {
+/* Compact inline counters */
+.count-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.45rem;
-    margin: 0.55rem 0 0.75rem 0;
+    margin: 0.5rem 0 0.8rem 0;
 }
-.stat-box {
-    background: rgba(15, 23, 42, 0.75);
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 9px;
+.count-cell {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
     padding: 0.45rem 0.55rem;
-    text-align: center;
 }
-.stat-box .num {
-    font-size: 1.15rem;
+.count-cell .v {
+    font-size: 1.12rem;
     font-weight: 700;
-    color: #f8fafc;
-    line-height: 1.2;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
 }
-.stat-box .lbl {
-    font-size: 0.7rem;
-    color: #94a3b8;
+.count-cell .k {
+    font-size: 0.72rem;
+    color: #475569;
 }
 
-/* Tabs polish */
+/* Sidebar academic outline */
+.sidebar-meta {
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+.sidebar-uni {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #162e52;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+.sidebar-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 0.2rem;
+    line-height: 1.35;
+}
+.sidebar-sub {
+    font-size: 0.78rem;
+    color: #475569;
+    margin-top: 0.3rem;
+    line-height: 1.45;
+}
+
 button[data-baseweb="tab"] {
     font-weight: 600 !important;
+    font-size: 0.9rem !important;
 }
 </style>
 """
 
 
-def setup_page(title: str, icon: str = "⚡") -> None:
-    st.set_page_config(page_title=title, page_icon=icon, layout="wide")
+def setup_page(title: str) -> None:
+    st.set_page_config(page_title=title, layout="wide")
     st.markdown(THEME_CSS, unsafe_allow_html=True)
     with st.sidebar:
         st.markdown(
             """
-            <div style="background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.28);
-                        border-radius:12px;padding:0.85rem 0.95rem;margin-bottom:0.75rem;">
-                <div style="font-size:0.72rem;color:#7dd3fc;font-weight:700;letter-spacing:0.04em;">
-                    UET.CN3126 · NHÓM 3
-                </div>
-                <div style="font-size:1.05rem;font-weight:700;color:#f8fafc;margin-top:0.15rem;">
-                    ⚡ PARCAE Platform
-                </div>
-                <div style="font-size:0.78rem;color:#94a3b8;margin-top:0.3rem;line-height:1.45;">
-                    Mô phỏng Vĩ mô (32 GPU) · Vi mô (SimPy 1F1B) · Kiểm chứng 6-CPU PyTorch Gloo.
+            <div class="sidebar-meta">
+                <div class="sidebar-uni">ĐHQGHN · Trường ĐH Công nghệ</div>
+                <div class="sidebar-title">Báo cáo & Mô phỏng Parcae</div>
+                <div class="sidebar-sub">
+                    Học phần: UET.CN3126<br>
+                    Thực hiện: Nguyễn Hồng Phúc · Lê Ngô Đức Mạnh
                 </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
         st.caption(
-            "**Hướng dẫn demo nhanh:**\n"
-            "- **app**: Kéo số GPU bị thu hồi để xem pipeline & tiến độ 5 phút.\n"
-            "- **Macro Simulation**: Nhập xác suất mất máy, xem công thức & trace AWS 1h/6h/12h.\n"
-            "- **Micro SimPy DES**: Chạy thử 1 bước `1F1B` trực tiếp & xem Gantt ngắt giữa bước.\n"
-            "- **Distributed 6CPU Gloo**: Kết quả cập nhật trọng số thật.\n"
-            "- **Verification and Audit**: Kiểm toán độc lập 14/14 tệp JSON."
+            "** Bố cục trình bày (5 phần):**\n"
+            "1. **app**: Bài toán, Liveput & Mô phỏng 32 GPU\n"
+            "2. **Macro Simulation**: Kết quả Vĩ mô & ParcaeGuard\n"
+            "3. **Micro SimPy DES**: Giải phẫu 1F1B & Mạng 2 tầng\n"
+            "4. **Distributed 6CPU Gloo**: Thực nghiệm PyTorch Gloo\n"
+            "5. **Verification and Audit**: Kiểm toán & Kết luận"
         )
 
 
-def render_hero(badge: str, title: str, subtitle: str) -> None:
+def render_header(kicker: str, title: str, subtitle: str, authors: Optional[str] = None) -> None:
+    author_html = f'<div class="pres-authors">{html.escape(authors)}</div>' if authors else ""
     st.markdown(
         f"""
-        <div class="parcae-hero">
-            <div class="parcae-badge">{html.escape(badge)}</div>
+        <div class="pres-header">
+            <div class="pres-kicker">{html.escape(kicker)}</div>
             <h1>{html.escape(title)}</h1>
-            <p>{html.escape(subtitle)}</p>
+            <p class="pres-sub">{html.escape(subtitle)}</p>
+            {author_html}
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_kpis(items: Sequence[Tuple[str, str, str, str]]) -> None:
-    """Render a row of KPI cards from (label, value, sublabel, accent_hex) tuples."""
-    cards = []
-    for label, value, sub, accent in items:
-        cards.append(
-            f'<div class="kpi-card" style="--accent:{html.escape(accent)}">'
-            f'<div class="kpi-label">{html.escape(label)}</div>'
-            f'<div class="kpi-value">{html.escape(value)}</div>'
-            f'<div class="kpi-sub">{html.escape(sub)}</div>'
-            f"</div>"
-        )
-    st.markdown(f'<div class="kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+def render_section(number: str, title: str) -> None:
+    st.markdown(
+        f'<div class="sec-heading"><span class="sec-num">{html.escape(number)}</span>'
+        f'<span class="sec-text">{html.escape(title)}</span></div>',
+        unsafe_allow_html=True,
+    )
 
 
-def render_callout(text_html: str, warn: bool = False) -> None:
-    cls = "parcae-callout warn" if warn else "parcae-callout"
+def render_metrics(items: Sequence[Tuple[str, str, str]]) -> None:
+    cells = [
+        f'<div class="metric-cell">'
+        f'<div class="metric-lbl">{html.escape(lbl)}</div>'
+        f'<div class="metric-val">{html.escape(val)}</div>'
+        f'<div class="metric-note">{html.escape(note)}</div>'
+        f"</div>"
+        for lbl, val, note in items
+    ]
+    st.markdown(f'<div class="metric-strip">{"".join(cells)}</div>', unsafe_allow_html=True)
+
+
+def render_note(text_html: str, caution: bool = False) -> None:
+    cls = "tech-note caution" if caution else "tech-note"
     st.markdown(f'<div class="{cls}">{text_html}</div>', unsafe_allow_html=True)
 
 
 def render_gpu_rack(victims: Iterable[int], after_cfg: Tuple[int, int], total_gpus: int = 32) -> None:
-    """Render a uniform 4x8 CSS grid showing active pipeline GPUs, spare survivors, and preempted GPUs."""
     victim_set = set(victims)
     survivors = [g for g in range(total_gpus) if g not in victim_set]
     active_need = after_cfg[0] * after_cfg[1] if (after_cfg[0] > 0 and after_cfg[1] > 0) else 0
     active_set = set(survivors[:active_need])
 
-    tiles: List[str] = []
+    cells: List[str] = []
     for gpu_idx in range(total_gpus):
         if gpu_idx in victim_set:
-            cls, role = "lost", "BỊ THU HỒI"
+            cls, state = "lost", "Thu hồi"
         elif gpu_idx in active_set:
-            cls, role = "active", "TRONG PIPELINE"
+            cls, state = "active", "Đang dùng"
         else:
-            cls, role = "spare", "NGOÀI PIPELINE"
-        tiles.append(
-            f'<div class="gpu-tile {cls}">'
-            f'<div class="gpu-id">GPU {gpu_idx}</div>'
-            f'<div class="gpu-role">{role}</div>'
+            cls, state = "spare", "Dự phòng"
+        cells.append(
+            f'<div class="node-cell {cls}">'
+            f'<div class="node-id">GPU {gpu_idx:02d}</div>'
+            f'<div class="node-state">{state}</div>'
             f"</div>"
         )
 
     st.markdown(
         f"""
-        <div class="rack-header">
-            <div style="font-size:0.88rem;font-weight:700;color:#e2e8f0;">
-                Trạng thái cụm 32 GPU ngay sau sự cố (Phút 2)
-            </div>
-            <div class="rack-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>Đang chạy ({len(active_set)})</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Ngoài pipeline ({len(survivors) - len(active_set)})</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>Bị thu hồi ({len(victim_set)})</span>
+        <div class="rack-bar">
+            <div style="font-weight:700;">Phân bổ 32 nút GPU tại thời điểm thu hồi (Phút 2)</div>
+            <div class="rack-key">
+                <span class="key-item"><span class="key-swatch" style="background:#eff6ff;border-color:#93c5fd"></span>Trong pipeline ({len(active_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:#ffffff;border-color:#cbd5e1"></span>Ngoài pipeline ({len(survivors) - len(active_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:#fef2f2;border-color:#fca5a5"></span>Bị thu hồi ({len(victim_set)})</span>
             </div>
         </div>
-        <div class="gpu-rack-grid">{"".join(tiles)}</div>
+        <div class="gpu-matrix">{"".join(cells)}</div>
         """,
         unsafe_allow_html=True,
     )
@@ -431,40 +558,38 @@ def build_pipeline_card_html(
 ) -> str:
     d, p = cfg
     lost_set = set(lost)
-    dim_label = f"{d} nhánh × {p} tầng" if (d and p) else "Tạm dừng (0 × 0)"
-    body_parts: List[str] = []
+    spec_label = f"D = {d}, P = {p}" if (d and p) else "Tạm dừng (0 × 0)"
+    body: List[str] = []
 
     if not d or not p:
-        body_parts.append(
-            '<div style="padding:0.75rem;border-radius:8px;background:rgba(127,29,29,0.3);'
-            'border:1px solid rgba(248,113,113,0.45);color:#fecaca;font-size:0.84rem;">'
-            "Không đủ GPU để tạo pipeline hợp lệ ở phút này."
+        body.append(
+            '<div style="padding:0.65rem;border-radius:3px;background:#fef2f2;'
+            'border:1px solid #fecaca;color:#991b1b;font-size:0.84rem;">'
+            "Số GPU khả dụng thấp hơn độ sâu pipeline tối thiểu (P_min)."
             "</div>"
         )
     else:
         for branch in range(d):
-            chips: List[str] = []
+            stages: List[str] = []
             for stage in range(p):
                 gpu = ids[branch * p + stage]
-                is_lost = gpu in lost_set
-                chip_cls = "stage-chip lost" if is_lost else "stage-chip"
-                mark = " ✕" if is_lost else ""
-                chips.append(f'<span class="{chip_cls}" title="Tầng {stage + 1}">T{stage + 1}: GPU {gpu}{mark}</span>')
-            joined = '<span class="stage-arrow">→</span>'.join(chips)
-            body_parts.append(
-                f'<div class="branch-row"><span class="branch-tag">Nhánh {branch + 1}</span>{joined}</div>'
+                cls = "topo-stage lost" if gpu in lost_set else "topo-stage"
+                stages.append(f'<span class="{cls}" title="Tầng {stage + 1}">S{stage + 1}:GPU {gpu:02d}</span>')
+            chain = '<span class="topo-sep">→</span>'.join(stages)
+            body.append(
+                f'<div class="topo-branch"><span class="topo-bname">Nhánh {branch + 1}</span>{chain}</div>'
             )
 
     spare = list(ids[d * p :]) if (d and p) else list(ids)
     if spare:
-        spare_str = ", ".join(f"GPU {g}" for g in spare)
-        body_parts.append(f'<div class="spare-bar"><b>Ngoài pipeline ({len(spare)} máy rảnh):</b> {spare_str}</div>')
+        spare_str = ", ".join(f"GPU {g:02d}" for g in spare)
+        body.append(f'<div class="topo-unassigned"><b>Ngoài pipeline ({len(spare)}):</b> {spare_str}</div>')
 
     return (
-        f'<div class="pipe-card">'
-        f'<div class="pipe-card-title"><span>{html.escape(title)}</span>'
-        f'<span class="pipe-dim-pill">{html.escape(dim_label)}</span></div>'
-        f'{"".join(body_parts)}'
+        f'<div class="topo-panel">'
+        f'<div class="topo-head"><span class="topo-title">{html.escape(title)}</span>'
+        f'<span class="topo-spec">{html.escape(spec_label)}</span></div>'
+        f'{"".join(body)}'
         f"</div>"
     )
 
@@ -479,29 +604,39 @@ def style_plotly(
     y_tickformat: Optional[str] = None,
 ) -> go.Figure:
     fig.update_layout(
-        template="plotly_dark",
+        template="plotly_white",
         height=height,
-        paper_bgcolor="rgba(17, 28, 51, 0.65)",
-        plot_bgcolor="rgba(11, 17, 32, 0.55)",
-        font=dict(family="sans-serif", color="#e2e8f0", size=12),
-        margin=dict(l=24, r=24, t=44, b=28),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(family="sans-serif", color="#0f172a", size=12),
+        title_font=dict(size=13, color="#0f172a"),
+        margin=dict(l=24, r=20, t=42, b=28),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.02,
             xanchor="left",
             x=0,
-            bgcolor="rgba(0,0,0,0)",
+            bgcolor="rgba(255,255,255,0.9)",
         ),
     )
     fig.update_xaxes(
-        gridcolor="rgba(148, 163, 184, 0.12)",
-        zerolinecolor="rgba(148, 163, 184, 0.2)",
+        showgrid=False,
+        showline=True,
+        linewidth=1,
+        linecolor="#cbd5e1",
+        ticks="outside",
+        tickcolor="#cbd5e1",
         fixedrange=True,
     )
     fig.update_yaxes(
-        gridcolor="rgba(148, 163, 184, 0.14)",
-        zerolinecolor="rgba(148, 163, 184, 0.25)",
+        showgrid=True,
+        gridcolor="#e2e8f0",
+        zeroline=True,
+        zerolinecolor="#cbd5e1",
+        showline=True,
+        linewidth=1,
+        linecolor="#cbd5e1",
         fixedrange=True,
     )
     if x_title is not None:
@@ -519,4 +654,13 @@ def style_plotly(
 
 
 def render_plotly(fig: go.Figure) -> None:
-    st.plotly_chart(fig, use_container_width=True, config={"scrollZoom": False})
+    st.plotly_chart(fig, use_container_width=True, config={"scrollZoom": False, "displaylogo": False})
+
+
+def render_page_nav(page_path: str, label: str) -> None:
+    """Render a bottom presentation transition link that degrades gracefully under standalone file tests."""
+    try:
+        st.page_link(page_path, label=label)
+    except Exception:
+        st.markdown(f"**{html.escape(label)}**")
+
