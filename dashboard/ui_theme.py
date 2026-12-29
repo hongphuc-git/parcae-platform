@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import html
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+
+from simulator.models import ALL_MODEL_KEYS, ModelSpec, build_model_spec
 
 
 # Sober, high-contrast academic palette legible on both white and dark surfaces
@@ -107,8 +110,19 @@ THEME_CSS = """
 .metric-cell {
     background: var(--secondary-background-color);
     border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 4px;
-    padding: 0.78rem 0.95rem;
+    border-left: 3.5px solid var(--m-accent, #2563eb);
+    border-radius: 6px;
+    padding: 0.82rem 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* Dedicated collision-free chart title above Plotly figures */
+.chart-caption-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0.55rem 0 0.15rem 0;
+    padding-left: 0.1rem;
 }
 .metric-lbl {
     color: var(--text-color);
@@ -501,13 +515,14 @@ def render_section(number: str, title: str) -> None:
 
 
 def render_metrics(items: Sequence[Tuple[str, str, str]]) -> None:
+    accents = ("#2563eb", "#0d9488", "#4f46e5", "#d97706")
     cells = [
-        f'<div class="metric-cell">'
+        f'<div class="metric-cell" style="--m-accent:{accents[idx % len(accents)]}">'
         f'<div class="metric-lbl">{html.escape(lbl)}</div>'
         f'<div class="metric-val">{html.escape(val)}</div>'
         f'<div class="metric-note">{html.escape(note)}</div>'
         f"</div>"
-        for lbl, val, note in items
+        for idx, (lbl, val, note) in enumerate(items)
     ]
     st.markdown(f'<div class="metric-strip">{"".join(cells)}</div>', unsafe_allow_html=True)
 
@@ -654,6 +669,24 @@ def style_plotly(
 
 
 def render_plotly(fig: go.Figure) -> None:
+    # Extract any Plotly layout title into a dedicated HTML header above the canvas
+    # so horizontal top legends NEVER collide with chart titles.
+    raw_title = fig.layout.title.text if (fig.layout and fig.layout.title) else None
+    if raw_title:
+        st.markdown(f'<div class="chart-caption-title">{html.escape(str(raw_title))}</div>', unsafe_allow_html=True)
+        fig.update_layout(title=None)
+    fig.update_layout(
+        margin=dict(l=24, r=20, t=38, b=28),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.03,
+            xanchor="left",
+            x=0,
+            bgcolor="rgba(0,0,0,0)",
+            title_text="",
+        ),
+    )
     st.plotly_chart(
         fig,
         use_container_width=True,
@@ -668,3 +701,75 @@ def render_page_nav(page_path: str, label: str) -> None:
         st.page_link(page_path, label=label)
     except Exception:
         st.markdown(f"**{html.escape(label)}**")
+
+
+def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = True) -> None:
+    """Explain and display exact ModelSpec parameters extracted from the chosen DNN model."""
+    bytes_per_param = (1 + model.optim_state_cnt) * 4
+    total_state_gib = (model.total_params * bytes_per_param) / (1024**3)
+    best32 = model.best_strategy(32)
+    best32_str = (
+        f"D={best32[0]}, P={best32[1]} ({model.throughput_units(*best32):,.1f} {model.unit_label})"
+        if best32
+        else "N/A"
+    )
+    unit_conv = (
+        f"1 mẫu = {model.seq_length} token"
+        if model.unit_label == "tok/s"
+        else "1 mẫu = 1 ảnh"
+    )
+    ig_p = f" (loại trừ P ∈ {model.ignore_pp})" if model.ignore_pp else ""
+
+    render_note(
+        f"<b>Bộ mô phỏng trích xuất gì khi chọn <code>{html.escape(model.display_name)}</code>?</b> "
+        f"(Không nạp tập dữ liệu ảnh/văn bản hay cấp phát trọng số thật)<br>"
+        f"• <b>Đưa vào tốc độ danh định <i>q(D, P)</i>:</b> Bảng <b>{len(model.strategy_perf)} cấu hình (D, P)</b> đo thực nghiệm trên GPU V100 "
+        f"(cực đại ở 32 GPU: <b>{html.escape(best32_str)}</b>); cỡ lô <b>Global Batch = {model.train_batch_size}</b> "
+        f"(micro-batch = {model.micro_batch_size}, {html.escape(unit_conv)}); miền chia tầng hợp lệ <b>P ∈ [{model.min_pp}, {model.max_pp}]</b>{html.escape(ig_p)}.<br>"
+        f"• <b>Đưa vào thời gian chuyển cấu hình <i>h_t</i>:</b> Kiến trúc <b>{len(model.layer_params)} khối lớp</b> với "
+        f"<b>{model.total_params / 1e6:,.2f} triệu tham số</b> × {bytes_per_param} byte (FP32 + {model.optim_state_cnt} trạng thái optimizer) = "
+        f"<b>{total_state_gib:.2f} GiB trạng thái</b> (chia theo <i>P</i> tầng để tra độ trễ P2P 10 Gb/s), cộng chi phí "
+        f"Rendezvous (<b>{model.rdzv_time_ms / 1000:.1f}s</b>), khởi tạo tiến trình (<b>{model.proc_time_ms:.0f} ms</b>), dựng mô hình và tạo nhóm NCCL."
+    )
+
+    if show_catalog_expander:
+        with st.expander(f"Xem bảng thông số 5 mô hình DNN & bảng đo V100 chi tiết của {model.display_name}"):
+            cat_rows: List[Dict[str, Any]] = []
+            for mk in ALL_MODEL_KEYS:
+                m_i = build_model_spec(mk)
+                bpp = (1 + m_i.optim_state_cnt) * 4
+                gib = (m_i.total_params * bpp) / (1024**3)
+                b32 = m_i.best_strategy(32)
+                cat_rows.append(
+                    {
+                        "Mô hình": m_i.display_name,
+                        "Số khối lớp": len(m_i.layer_params),
+                        "Tham số (Triệu)": round(m_i.total_params / 1e6, 2),
+                        "Trạng thái @12B (GiB)": round(gib, 3),
+                        "Global / Micro-batch": f"{m_i.train_batch_size} / {m_i.micro_batch_size}",
+                        "Miền độ sâu P": f"{m_i.min_pp}–{m_i.max_pp}",
+                        "P cố định (Bamboo)": m_i.bamboo_default_pp,
+                        "Số điểm đo V100": len(m_i.strategy_perf),
+                        "Cực đại 32 GPU": f"({b32[0]},{b32[1]}): {m_i.throughput_units(*b32):,.1f} {m_i.unit_label}" if b32 else "-",
+                    }
+                )
+            st.markdown("**1. Đối chiếu hồ sơ tham số của 5 mô hình trong bộ mô phỏng**")
+            st.dataframe(pd.DataFrame(cat_rows), use_container_width=True, hide_index=True)
+
+            prof_rows = [
+                {
+                    "D (Nhánh DP)": dp,
+                    "P (Tầng PP)": pp,
+                    "Tổng GPU (D×P)": dp * pp,
+                    "Thời gian 1 bước (ms)": round(step_ms, 2),
+                    "Tốc độ gốc (mẫu/s)": round(samp_s, 3),
+                    f"Thông lượng q(D,P) ({model.unit_label})": round(model.throughput_units(dp, pp), 2),
+                }
+                for (dp, pp), (step_ms, samp_s) in sorted(
+                    model.strategy_perf.items(),
+                    key=lambda kv: (-kv[0][0] * kv[0][1], -model.throughput_units(*kv[0])),
+                )
+            ]
+            st.markdown(f"**2. Bảng tra thông lượng thực nghiệm V100 `q(D, P)` của {model.display_name} ({len(prof_rows)} cấu hình)**")
+            st.dataframe(pd.DataFrame(prof_rows), use_container_width=True, hide_index=True, height=260)
+

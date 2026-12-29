@@ -29,6 +29,7 @@ from ui_theme import (
     POLICY_COLORS,
     render_header,
     render_metrics,
+    render_model_extraction_box,
     render_note,
     render_page_nav,
     render_plotly,
@@ -81,19 +82,21 @@ with tab5:
         r"G = \frac{\sum_{t=1}^{M} Q_t}{60\,M}"
     )
 
+    model = st.selectbox(
+        "Mô hình học sâu (chọn để xem ngay các thông số trích xuất đưa vào q(D_t, P_t) và h_t)",
+        ALL_MODEL_KEYS,
+        index=3,
+        format_func=lambda k: build_model_spec(k).display_name,
+    )
+    render_model_extraction_box(build_model_spec(model), show_catalog_expander=True)
+
     with st.form("random_gpu_preemption"):
         c1, c2 = st.columns(2, gap="large")
-        model = c1.selectbox(
-            "Mô hình học sâu",
-            ALL_MODEL_KEYS,
-            index=3,
-            format_func=lambda k: build_model_spec(k).display_name,
-        )
         minutes = c1.number_input("Thời lượng mô phỏng M (phút)", 1, 120, 8)
         capacity = c1.number_input("Số lượng GPU ban đầu", 1, 32, 32)
+        seed = c1.number_input("Hạt giống ngẫu nhiên (Seed)", 0, 2**31 - 1, 42)
         loss = c2.number_input("Xác suất thu hồi mỗi GPU / phút (%)", 0.0, 100.0, 3.0)
         recovery = c2.number_input("Xác suất cấp lại mỗi GPU đang thiếu / phút (%)", 0.0, 100.0, 20.0)
-        seed = c2.number_input("Hạt giống ngẫu nhiên (Seed)", 0, 2**31 - 1, 42)
         go_run = st.form_submit_button("Thực thi mô phỏng và trích xuất phép tính", use_container_width=True)
 
     if go_run:

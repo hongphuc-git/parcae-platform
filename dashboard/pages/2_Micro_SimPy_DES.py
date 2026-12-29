@@ -47,16 +47,31 @@ exp2 = load_json("des_gantt_120s.json")
 hier = load_json("des_hierarchical_topology.json")
 
 STATE_COLORS = {
-    "FWD": "#1d4ed8",
-    "BWD": "#0d6e6e",
-    "BUBBLE": "#cbd5e1",
-    "ALLREDUCE": "#b45309",
-    "BWD_REDUNDANT": "#be185d",
-    "MIG_INTRA": "#15803d",
-    "MIG_INTER": "#0f766e",
-    "CKPT_SAVE_LOAD": "#6d28d9",
-    "ROLLBACK_WASTED": "#b91c1c",
-    "IDLE_UNUTIL": "#e2e8f0",
+    "FWD": "#2563eb",
+    "BWD": "#0d9488",
+    "BUBBLE": "rgba(148, 163, 184, 0.22)",
+    "ALLREDUCE": "#f59e0b",
+    "BWD_REDUNDANT": "#ec4899",
+    "MIG_INTRA": "#10b981",
+    "MIG_INTER": "#0ea5e9",
+    "CKPT_SAVE_LOAD": "#8b5cf6",
+    "ROLLBACK_WASTED": "#ef4444",
+    "IDLE_UNUTIL": "rgba(148, 163, 184, 0.20)",
+    "COMPUTE": "#2563eb",
+}
+
+STATE_LABELS = {
+    "FWD": "Forward (Lan truyền xuôi)",
+    "BWD": "Backward (Lan truyền ngược)",
+    "BUBBLE": "Bubble (Chờ dữ liệu)",
+    "ALLREDUCE": "Ring-AllReduce (Đồng bộ gradient)",
+    "BWD_REDUNDANT": "Tính toán dự phòng (Bamboo)",
+    "MIG_INTRA": "Di chuyển cấp 1 (Intra-stage)",
+    "MIG_INTER": "Di chuyển cấp 2 (Inter-stage P2P)",
+    "CKPT_SAVE_LOAD": "Lưu / Nạp Checkpoint",
+    "ROLLBACK_WASTED": "Bước dở dang bị hủy (Rollback)",
+    "IDLE_UNUTIL": "GPU rảnh ngoài cấu hình",
+    "COMPUTE": "Tính toán (FWD / BWD)",
 }
 
 render_header(
@@ -77,8 +92,8 @@ t0, t1, t2, t3 = st.tabs(
 with t0:
     render_section("3.1", "Chạy trực tiếp bộ giải SimPy cho một bước huấn luyện 1F1B + Ring-AllReduce")
     render_note(
-        "Thay đổi cấu hình song song <b>(D, P)</b> và kiến trúc liên kết để quan sát sự đánh đổi giữa <b>Pipeline Bubble</b> (tăng khi P sâu) "
-        "và <b>Ring-AllReduce</b> (tăng khi D lớn trên mạng 10 Gb/s)."
+        "Dữ liệu đi từ <b>Tầng 1</b> (trên cùng) xuống <b>Tầng P</b> ở pha Forward, rồi truyền ngược gradient từ <b>Tầng P</b> về <b>Tầng 1</b> ở pha Backward trước khi đồng bộ <b>Ring-AllReduce</b>. "
+        "Kéo chọn <b>(D, P)</b> để thấy rõ sự đánh đổi giữa khoảng chờ <i>Bubble</i> và thời gian đồng bộ gradient."
     )
     c1, c2, c3, c4 = st.columns(4)
     live_mk = c1.selectbox(
@@ -90,7 +105,7 @@ with t0:
     spec = WORKLOAD_SPECS[live_mk]
     live_p = c2.slider("Độ sâu Pipeline (P)", min_value=spec.min_pp, max_value=16, value=min(8, max(spec.min_pp, 8)))
     max_d = max(1, 32 // live_p)
-    live_d = c3.slider("Số nhánh dữ liệu (D)", min_value=1, max_value=max_d, value=min(2, max_d))
+    live_d = c3.slider("Số nhánh dữ liệu (D)", min_value=1, max_value=max_d, value=min(4, max_d))
     topo_choice = c4.selectbox("Mô hình mạng kết nối", ["Mạng phẳng 10 Gb/s", "2 tầng: NVLink 100G + Ethernet 10G"])
     enable_p2p = st.checkbox("Bao gồm độ trễ truyền kích hoạt / gradient P2P giữa các tầng", value=True)
 
@@ -99,52 +114,87 @@ with t0:
     total_gpu_s = max(1e-9, step_res.step_duration_s * live_d * live_p)
     bubble_pct = 100.0 * step_res.bubble_s / total_gpu_s
     ar_pct = 100.0 * step_res.allreduce_s / total_gpu_s
+    compute_pct = max(0.0, 100.0 - bubble_pct - ar_pct)
     step_tok_s = spec.step_tokens() / max(1e-9, step_res.step_duration_s)
 
     render_metrics(
         [
-            ("Quy mô cụm đang dùng", f"{live_d * live_p} GPU", f"D = {live_d} nhánh × P = {live_p} tầng"),
-            ("Thời gian hoàn thành bước", f"{step_res.step_duration_s:.3f} s", f"{step_res.num_micro_batches} micro-batches / nhánh"),
-            ("Thông lượng bước", f"{step_tok_s:,.0f} tok/s", f"{spec.step_tokens():,} token / bước"),
-            ("Tỷ lệ chờ & đồng bộ", f"Bubble {bubble_pct:.1f}%", f"Ring-AllReduce {ar_pct:.1f}%"),
+            ("Quy mô cụm đang dùng", f"{live_d * live_p} / 32 GPU", f"D = {live_d} nhánh × P = {live_p} tầng"),
+            ("Thời gian hoàn thành 1 bước", f"{step_res.step_duration_s:.3f} s", f"{step_res.num_micro_batches} micro-batches / nhánh"),
+            ("Thông lượng hiệu dụng", f"{step_tok_s:,.0f} tok/s", f"Tính toán hữu ích: {compute_pct:.1f}%"),
+            ("Chi phí chờ & đồng bộ", f"Bubble {bubble_pct:.1f}%", f"Ring-AllReduce: {ar_pct:.1f}%"),
         ]
     )
 
+    # Number each FWD / BWD micro-batch per stage for informative hover tooltips
     b0_events = [ev for ev in step_res.events if ev.gpu_id < live_p]
-    df_live = pd.DataFrame(
-        [
+    fwd_cnt = {g: 0 for g in range(live_p)}
+    bwd_cnt = {g: 0 for g in range(live_p)}
+    ev_rows = []
+    for ev in sorted(b0_events, key=lambda e: (e.gpu_id, e.start_s)):
+        if ev.state == "FWD":
+            fwd_cnt[ev.gpu_id] += 1
+            detail = f"Forward micro-batch #{fwd_cnt[ev.gpu_id]}"
+        elif ev.state == "BWD":
+            bwd_cnt[ev.gpu_id] += 1
+            detail = f"Backward micro-batch #{bwd_cnt[ev.gpu_id]}"
+        elif ev.state == "ALLREDUCE":
+            detail = "Đồng bộ Ring-AllReduce giữa các nhánh DP"
+        else:
+            detail = "Chờ dữ liệu đầu vào / chờ tầng khác (Bubble)"
+        ev_rows.append(
             {
                 "Tầng": f"Tầng {ev.gpu_id + 1} (GPU {ev.gpu_id:02d})",
-                "Trạng thái": ev.state,
+                "state": ev.state,
                 "start": ev.start_s,
+                "end": ev.end_s,
                 "dur": ev.duration_s,
+                "detail": detail,
             }
-            for ev in b0_events
-        ]
-    )
+        )
+
+    df_live = pd.DataFrame(ev_rows)
+    stage_order = [f"Tầng {s + 1} (GPU {s:02d})" for s in reversed(range(live_p))]
+
     fig_live = go.Figure()
-    for st_name in ("FWD", "BWD", "BUBBLE", "ALLREDUCE"):
-        grp = df_live[df_live["Trạng thái"] == st_name]
+    for st_name in ("BUBBLE", "FWD", "BWD", "ALLREDUCE"):
+        grp = df_live[df_live["state"] == st_name]
         if not grp.empty:
+            border_w = 0.0 if st_name == "BUBBLE" else 0.7
+            border_c = "rgba(255,255,255,0.85)" if st_name in ("FWD", "BWD") else "rgba(15,23,42,0.15)"
             fig_live.add_trace(
                 go.Bar(
-                    name=st_name,
+                    name=STATE_LABELS[st_name],
                     x=grp["dur"],
                     y=grp["Tầng"],
                     base=grp["start"],
                     orientation="h",
-                    marker_color=STATE_COLORS.get(st_name, "#64748b"),
+                    width=0.72,
+                    marker=dict(
+                        color=STATE_COLORS[st_name],
+                        line=dict(width=border_w, color=border_c),
+                    ),
+                    customdata=grp[["start", "end", "dur", "detail"]].values,
+                    hovertemplate=(
+                        "<b>%{y}</b><br>"
+                        "%{customdata[3]}<br>"
+                        "Từ %{customdata[0]:.3f}s đến %{customdata[1]:.3f}s (%{customdata[2]:.3f}s)"
+                        "<extra></extra>"
+                    ),
                 )
             )
+    # barmode="overlay" ensures exact [base, base + dur] placement without stacking distortion
     fig_live.update_layout(
-        barmode="stack",
-        title=f"Giản đồ thời gian thực thi các micro-batch trên Nhánh 1 ({spec.display_name}, D={live_d}, P={live_p})",
+        barmode="overlay",
+        title=f"Giản đồ lịch 1F1B trên Nhánh 1 — {spec.display_name} (D = {live_d}, P = {live_p}, M = {step_res.num_micro_batches} micro-batches)",
     )
+    fig_live.update_yaxes(categoryorder="array", categoryarray=stage_order)
+    fig_live.update_xaxes(range=[0, step_res.step_duration_s * 1.01])
     style_plotly(
         fig_live,
-        height=max(280, 38 * live_p + 95),
-        x_title="Thời gian trong một bước cập nhật (giây)",
-        y_title="Tầng Pipeline",
+        height=max(310, 42 * live_p + 95),
+        x_title="Thời gian thực thi trong một bước cập nhật (giây)",
+        y_title="Tầng Pipeline (trên xuống dưới)",
     )
     render_plotly(fig_live)
 
@@ -154,16 +204,18 @@ with t1:
         st.warning("Chưa tìm thấy tệp `des_gantt_120s.json`.")
     else:
         render_note(
-            "<b>Kịch bản sự cố có kiểm soát:</b> Cụm 8 GPU đang chạy bị thu hồi <b>2 GPU tại t = 42s</b> và mất tiếp <b>1 GPU tại t = 86s</b> (sử dụng cơ chế <code>simpy.Interrupt</code> cắt ngang micro-batch đang tính)."
+            "<b>Kịch bản sự cố có kiểm soát:</b> Cụm 8 GPU đang chạy bị thu hồi <b>2 GPU tại t = 42s</b> và mất tiếp <b>1 GPU tại t = 86s</b> "
+            "(dùng <code>simpy.Interrupt</code> cắt ngang bước đang chạy để đo chính xác thời gian đổ bỏ do rollback và thời gian chuyển cấu hình)."
         )
-        pol = st.selectbox("Chọn phương án để đối chiếu giản đồ Gantt", list(exp2["policies"].keys()), index=2)
+        pol = st.selectbox("Chọn phương án để đối chiếu giản đồ Gantt 8 GPU", list(exp2["policies"].keys()), index=2)
         p_info = exp2["policies"][pol]
 
         render_metrics(
             [
-                ("Số bước hoàn tất (Committed)", str(p_info["committed_steps"]), "Bước cập nhật trọng số hợp lệ"),
+                ("Số bước hoàn tất", f"{p_info['committed_steps']} bước", "Bước cập nhật trọng số hợp lệ"),
                 ("Thông lượng hữu ích", f"{p_info['goodput_tok_per_s']:,.1f} tok/s", f"Phương án: {pol}"),
-                ("Thời gian lãng phí do Rollback", f"{p_info['breakdown_pct'].get('ROLLBACK_WASTED', 0.0):.1f}%", "Bước bị hủy giữa chừng"),
+                ("Thời gian hủy bỏ (Rollback)", f"{p_info['breakdown_pct'].get('ROLLBACK_WASTED', 0.0):.1f}%", "Tỷ lệ GPU-seconds bị đổ bỏ"),
+                ("Chuyển cấu hình / Checkpoint", f"{p_info['breakdown_pct'].get('MIG_INTRA', 0.0) + p_info['breakdown_pct'].get('MIG_INTER', 0.0) + p_info['breakdown_pct'].get('CKPT_SAVE_LOAD', 0.0):.1f}%", "Chi phí thích ứng sự cố"),
             ]
         )
 
@@ -180,33 +232,55 @@ with t1:
                         else:
                             if cur:
                                 merged.append(cur)
-                            cur = {"GPU": f"GPU {gid:02d}", "state": row.state_vis, "start_s": row.start_s, "end_s": row.end_s}
+                            cur = {"GPU": f"GPU {gid:02d}", "gpu_id": int(gid), "state": row.state_vis, "start_s": row.start_s, "end_s": row.end_s}
                     if cur:
                         merged.append(cur)
                 vis_df = pd.DataFrame(merged)
-                colors = {**STATE_COLORS, "COMPUTE": "#1d4ed8"}
             else:
-                ev_df["GPU"] = ev_df["gpu_id"].apply(lambda g: f"GPU {g:02d}")
-                vis_df = ev_df
-                colors = STATE_COLORS
+                vis_df = ev_df.copy()
+                vis_df["GPU"] = vis_df["gpu_id"].apply(lambda g: f"GPU {g:02d}")
 
+            gpu_order = [f"GPU {g:02d}" for g in sorted(vis_df["gpu_id"].unique(), reverse=True)]
             fig = go.Figure()
-            for st_name, grp in vis_df.groupby("state"):
+            state_draw_order = [
+                "IDLE_UNUTIL",
+                "BUBBLE",
+                "COMPUTE",
+                "FWD",
+                "BWD",
+                "ALLREDUCE",
+                "BWD_REDUNDANT",
+                "MIG_INTRA",
+                "MIG_INTER",
+                "CKPT_SAVE_LOAD",
+                "ROLLBACK_WASTED",
+            ]
+            present_states = [s for s in state_draw_order if s in set(vis_df["state"])]
+            for st_name in present_states:
+                grp = vis_df[vis_df["state"] == st_name]
+                dur = grp["end_s"] - grp["start_s"]
                 fig.add_trace(
                     go.Bar(
-                        name=st_name,
-                        x=grp["end_s"] - grp["start_s"],
+                        name=STATE_LABELS.get(st_name, st_name),
+                        x=dur,
                         y=grp["GPU"],
                         base=grp["start_s"],
                         orientation="h",
-                        marker_color=colors.get(st_name, "#64748b"),
+                        width=0.72,
+                        marker_color=STATE_COLORS.get(st_name, "#64748b"),
+                        customdata=grp[["start_s", "end_s"]].values,
+                        hovertemplate="<b>%{y}</b> — " + STATE_LABELS.get(st_name, st_name) + "<br>%{customdata[0]:.2f}s → %{customdata[1]:.2f}s<extra></extra>",
                     )
                 )
-            fig.add_vline(x=42.0, line_dash="dash", line_color="#b91c1c", annotation_text="t=42s: -2 GPU")
-            fig.add_vline(x=86.0, line_dash="dash", line_color="#b91c1c", annotation_text="t=86s: -1 GPU")
-            fig.update_layout(barmode="stack")
+            fig.add_vline(x=42.0, line_dash="dash", line_color="#dc2626", line_width=1.8, annotation_text="t = 42s (-2 GPU)", annotation_position="top left")
+            fig.add_vline(x=86.0, line_dash="dash", line_color="#dc2626", line_width=1.8, annotation_text="t = 86s (-1 GPU)", annotation_position="top left")
+            fig.update_layout(
+                barmode="overlay",
+                title=f"Giản đồ trạng thái 8 GPU trong 120 giây — Phương án {pol}",
+            )
+            fig.update_yaxes(categoryorder="array", categoryarray=gpu_order)
             fig.update_xaxes(range=[0, 120])
-            style_plotly(fig, height=400, x_title="Thời gian mô phỏng (giây)", y_title="Thiết bị")
+            style_plotly(fig, height=420, x_title="Thời gian mô phỏng (giây)", y_title="Thiết bị (GPU 00 → GPU 07)")
             render_plotly(fig)
 
 with t2:
@@ -231,26 +305,33 @@ with t3:
         )
         df_h = pd.DataFrame(hier["rows"])
         st.dataframe(df_h, use_container_width=True, hide_index=True)
+        name_map = {
+            "macro_tok_s": "Mức Vĩ mô (Bảng đo V100)",
+            "des_flat_tok_s": "SimPy DES (Mạng phẳng 10 Gb/s)",
+            "des_hier_tok_s": "SimPy DES (NVLink 100G + Ethernet 10G)",
+        }
+        df_hm = df_h.melt(
+            id_vars=["model", "trace", "policy"],
+            value_vars=["macro_tok_s", "des_flat_tok_s", "des_hier_tok_s"],
+            var_name="Mô hình mạng",
+            value_name="Goodput (tok/s)",
+        )
+        df_hm["Mô hình mạng"] = df_hm["Mô hình mạng"].map(name_map)
         fig_h = px.bar(
-            df_h.melt(
-                id_vars=["model", "trace", "policy"],
-                value_vars=["macro_tok_s", "des_flat_tok_s", "des_hier_tok_s"],
-                var_name="Mô hình",
-                value_name="Goodput (tok/s)",
-            ),
+            df_hm,
             x="policy",
             y="Goodput (tok/s)",
-            color="Mô hình",
+            color="Mô hình mạng",
             facet_row="model",
             facet_col="trace",
             barmode="group",
             color_discrete_map={
-                "macro_tok_s": "#64748b",
-                "des_flat_tok_s": "#1d4ed8",
-                "des_hier_tok_s": "#0d6e6e",
+                "Mức Vĩ mô (Bảng đo V100)": "#64748b",
+                "SimPy DES (Mạng phẳng 10 Gb/s)": "#2563eb",
+                "SimPy DES (NVLink 100G + Ethernet 10G)": "#0d9488",
             },
         )
-        style_plotly(fig_h, height=530, lock_positive_y=True)
+        style_plotly(fig_h, height=540, lock_positive_y=True)
         render_plotly(fig_h)
 
 st.divider()

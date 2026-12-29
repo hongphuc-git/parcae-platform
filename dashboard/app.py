@@ -26,6 +26,7 @@ from ui_theme import (
     render_gpu_rack,
     render_header,
     render_metrics,
+    render_model_extraction_box,
     render_note,
     render_page_nav,
     render_plotly,
@@ -263,6 +264,8 @@ with col_ctrl1:
 
 with col_ctrl2:
     render_gpu_rack(victims, after, total_gpus=32)
+
+render_model_extraction_box(model, show_catalog_expander=True)
 
 st.markdown("**Sơ đồ phân nhánh Pipeline trước và ngay sau thời điểm thu hồi**")
 survivors = [gpu for gpu in range(32) if gpu not in victims]
