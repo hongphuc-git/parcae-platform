@@ -50,7 +50,6 @@ render_header(
     "ĐẠI HỌC QUỐC GIA HÀ NỘI · TRƯỜNG ĐẠI HỌC CÔNG NGHỆ · HỌC PHẦN UET.CN3126",
     "Mô phỏng và Kiểm chứng Hệ thống Lập lịch Huấn luyện Học sâu Parcae trên Spot GPU",
     "Phân tích cơ chế tối ưu hóa Liveput (USENIX NSDI '24), mô phỏng hai mức (Vĩ mô 32 GPU & Vi mô SimPy 1F1B) và thực nghiệm kiểm chứng PyTorch phân tán.",
-    authors="Nhóm thực hiện: Nguyễn Hồng Phúc (Khoa Công nghệ Thông tin) · Lê Ngô Đức Mạnh (Khoa Điện tử Viễn thông)",
 )
 
 manifest = load_json(MANIFEST_PATH)
