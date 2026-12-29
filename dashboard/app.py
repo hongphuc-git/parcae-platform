@@ -55,7 +55,7 @@ render_header(
 
 manifest = load_json(MANIFEST_PATH)
 audit_val = f"{manifest['total_passed']}/{manifest['total_expected']} tệp JSON" if manifest else "Chờ kiểm tra"
-audit_note = "18/18 bài kiểm thử tự động đạt" if (manifest and manifest.get("all_passed")) else "Cần chạy audit"
+audit_note = "18 kiểm thử (17 cốt lõi + 1 PyTorch Gloo)" if (manifest and manifest.get("all_passed")) else "Cần chạy audit"
 
 render_metrics(
     [
@@ -123,7 +123,7 @@ rows_f3 = [
 ]
 df_f3 = pd.DataFrame(rows_f3)
 with c_eq:
-    st.dataframe(df_f3, use_container_width=True, hide_index=True)
+    st.dataframe(df_f3, width="stretch", hide_index=True)
 
 with c_fig3:
     fig3 = go.Figure()
@@ -191,15 +191,18 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.latex(
-    r"G_i(a, b) = \hat{p}_{a \to b}\,q(b)\,\max\!\big(0,\,T - (\hat{c}_{a \to b} + r_{i-1})\big), \qquad "
+    r"G_i(a, b) = q(b)\,\max\!\big(0,\,T\,\hat{p}_{a \to b} - \tilde{c}_{a \to b}\big), \qquad "
     r"F_i(b) = \max_{a}\!\big[F_{i-1}(a) + G_i(a, b)\big]"
+)
+st.caption(
+    "Trong bộ mô phỏng (simulator/optimizer.py), T = 60s; nếu tổng chi phí chuyển đổi c̃ vượt quá T·p̂, phần dư sẽ cộng dồn sang khoảng 60s kế tiếp."
 )
 
 # --- SLIDE 1.4: LIVE INTERACTIVE 32-GPU DEMO ---
 render_section("1.4", "Mô phỏng tương tác trên cụm 32 GPU: Tái cấu hình và sản lượng 5 phút")
 render_note(
-    "<b>Thiết lập kịch bản trình diễn:</b> Phút 1 cụm khởi chạy với đủ <b>32 GPU</b>; đầu phút 2 nhà cung cấp thu hồi đúng số lượng GPU được chọn bên dưới. "
-    "Cả bốn phương án chịu chung một tập vị trí GPU bị mất để đối chiếu trực tiếp cách xếp lại pipeline và tổn thất tiến độ (mô phỏng vĩ mô từ bảng đo V100 của tác giả, không huấn luyện trọng số thật)."
+    "<b>Chế độ: Chạy trực tiếp (Live Simulation).</b> Phút 1 cụm khởi chạy với đủ <b>32 GPU</b>; đầu phút 2 nhà cung cấp thu hồi đúng số lượng GPU được chọn bên dưới. "
+    "Cả bốn phương án chịu chung một tập vị trí GPU bị mất để đối chiếu trực tiếp cách xếp lại pipeline và tổn thất tiến độ (dựa trên bảng đo V100 của tác giả, không huấn luyện trọng số thật)."
 )
 
 
@@ -293,7 +296,7 @@ with st.expander("Xem bảng cấu hình (D × P) của cả 4 phương án qua 
         },
         index=pd.Index([f"Phút {m}" for m in range(1, 6)], name="Thời điểm"),
     )
-    st.dataframe(cfg_df, use_container_width=True)
+    st.dataframe(cfg_df, width="stretch")
 
 st.markdown("**Bảng tổng hợp sản lượng và đồ thị tiến độ theo từng phút**")
 unit = "token" if model.unit_label == "tok/s" else "ảnh"
@@ -309,24 +312,24 @@ for row in results:
     rows.append(
         {
             "Phương án": name,
-            f"Tổng {unit} hoàn thành": round(row["total_units"]),
-            f"Độ hụt so với mốc 0 thu hồi ({unit})": round(ref[name]["total_units"] - row["total_units"]),
-            f"Thông lượng TB ({unit}/s)": round(row["goodput"], 1),
-            "Chi phí (USD)": round(row["cost_usd"], 4),
-            "Số lần tái cấu hình": row["migrations"],
-            "Số lần rollback": row["rollbacks"],
+            f"Tổng {unit}": round(row["total_units"]),
+            f"Hụt vs 0 thu hồi": round(ref[name]["total_units"] - row["total_units"]),
+            f"Goodput ({unit}/s)": round(row["goodput"], 1),
+            "Chi phí ($)": round(row["cost_usd"], 4),
+            "Tái cấu hình": row["migrations"],
+            "Rollback": row["rollbacks"],
         }
     )
 
 st.dataframe(
     pd.DataFrame(rows),
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
     column_config={
-        f"Tổng {unit} hoàn thành": st.column_config.NumberColumn(format="%d"),
-        f"Độ hụt so với mốc 0 thu hồi ({unit})": st.column_config.NumberColumn(format="%d"),
-        f"Thông lượng TB ({unit}/s)": st.column_config.NumberColumn(format="%.1f"),
-        "Chi phí (USD)": st.column_config.NumberColumn(format="$%.4f"),
+        f"Tổng {unit}": st.column_config.NumberColumn(format="%d"),
+        "Hụt vs 0 thu hồi": st.column_config.NumberColumn(format="%d"),
+        f"Goodput ({unit}/s)": st.column_config.NumberColumn(format="%.1f"),
+        "Chi phí ($)": st.column_config.NumberColumn(format="$%.4f"),
     },
 )
 

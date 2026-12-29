@@ -295,21 +295,22 @@ def simulate_bamboo(
             prev_n = n_avail
             continue
 
-        # Select D with fixed P_fixed (or closest valid P if P_fixed not in table)
+        # Select D with fixed P_fixed (or nearest measured P at same D if P_fixed is unprofiled, e.g. GPT-3 P=23)
         valid_for_p = [
             dp for (dp, pp) in model.strategy_perf
             if pp == p_fixed and dp * pp <= n_avail and dp not in model.ignore_dp
         ]
-        if not valid_for_p:
-            # Fallback to nearest valid strategy with P >= p_fixed if table lacks exact p_fixed (e.g. GPT-3 P=23)
-            cands = [(dp, pp) for (dp, pp) in model.valid_strategies(n_avail) if pp >= min(p_fixed, model.max_pp)]
-            if cands:
-                nd, np_ = max(cands, key=lambda x: model.throughput_units(x[0], x[1]))
-            else:
-                nd, np_ = (0, p_fixed)
-        else:
+        if valid_for_p:
             nd = max(valid_for_p)
             np_ = p_fixed
+        else:
+            max_d_fixed = n_avail // p_fixed
+            cand_d = [dp for dp in range(max_d_fixed, 0, -1) if dp not in model.ignore_dp]
+            if cand_d:
+                nd = cand_d[0]
+                np_ = p_fixed
+            else:
+                nd, np_ = (0, p_fixed)
 
         if idx == 0 or adjacent_fail or (nd != d and (n_add > 0 or len(lost) > 0)):
             if nd > 0:
@@ -338,9 +339,18 @@ def simulate_bamboo(
         eff_work_s = work_s * eff_frac
         red_work_s = work_s * overhead
 
-        base_tput = model.throughput_units(d, np_) if (d > 0 and (d, np_) in model.strategy_perf) else (
-            model.throughput_units(*model.best_strategy(n_avail)) if model.best_strategy(n_avail) else 0.0
-        )
+        if d <= 0:
+            base_tput = 0.0
+        elif (d, np_) in model.strategy_perf:
+            base_tput = model.throughput_units(d, np_)
+        else:
+            # Closest profiled P at the same data-parallel width D (e.g. GPT-3 D=1 uses (1,16) proxy for (1,23))
+            same_d = [(dp, pp) for (dp, pp) in model.strategy_perf if dp == d]
+            if same_d:
+                proxy = min(same_d, key=lambda x: abs(x[1] - np_))
+                base_tput = model.throughput_units(*proxy)
+            else:
+                base_tput = 0.0
         total_units += base_tput * eff_work_s
 
         alloc_s += n_avail * dt

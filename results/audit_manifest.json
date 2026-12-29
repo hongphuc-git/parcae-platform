@@ -10,7 +10,7 @@
     },
     "macro_1h_summary.json": {
       "status": "PASS",
-      "size_bytes": 72084,
+      "size_bytes": 74443,
       "errors": []
     },
     "macro_lookahead_ablation.json": {
@@ -25,7 +25,7 @@
     },
     "macro_6h_h6_cont.json": {
       "status": "PASS",
-      "size_bytes": 77028,
+      "size_bytes": 80189,
       "errors": []
     },
     "macro_baseline_sensitivity.json": {
@@ -35,7 +35,7 @@
     },
     "macro_12h_guard.json": {
       "status": "PASS",
-      "size_bytes": 19794,
+      "size_bytes": 20494,
       "errors": []
     },
     "macro_guard_stress.json": {

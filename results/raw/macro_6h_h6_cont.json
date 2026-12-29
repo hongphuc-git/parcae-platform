@@ -2593,7 +2593,7 @@
         "eff_gpu_pct": 76.22203289211208,
         "breakdown_pct": {
           "effective": 76.22203289211208,
-          "redundant": 16.73166575680508,
+          "redundant": 16.731665756805082,
           "reconfig": 2.255356169282733,
           "checkpoint": 0.0,
           "unutilized": 4.790945181800119
@@ -2700,7 +2700,7 @@
           "redundant": 16.341866083846607,
           "reconfig": 4.524655606331546,
           "checkpoint": 0.0,
-          "unutilized": 4.687199483409495
+          "unutilized": 4.687199483409496
         },
         "mean_migrations": 59.0,
         "mean_rollbacks": 4.5,
@@ -2801,7 +2801,7 @@
         "eff_gpu_pct": 71.56311592290892,
         "breakdown_pct": {
           "effective": 71.56311592290892,
-          "redundant": 15.708976666004382,
+          "redundant": 15.708976666004379,
           "reconfig": 1.5446247930326515,
           "checkpoint": 0.0,
           "unutilized": 11.183282618054173
@@ -2905,10 +2905,10 @@
         "eff_gpu_pct": 59.92881429427458,
         "breakdown_pct": {
           "effective": 59.92881429427458,
-          "redundant": 13.155105576791978,
+          "redundant": 13.155105576791975,
           "reconfig": 3.300240378822885,
           "checkpoint": 0.0,
-          "unutilized": 23.61583975011091
+          "unutilized": 23.615839750110908
         },
         "mean_migrations": 32.3,
         "mean_rollbacks": 4.0,
@@ -3002,20 +3002,20 @@
         "n_runs": 10
       },
       "Bamboo": {
-        "mean_goodput": 8394.201315555529,
-        "std_goodput": 0.0,
-        "median_goodput": 8394.201315555529,
-        "mean_cost_per_1m": 0.8494058059008399,
-        "eff_gpu_pct": 0.0,
+        "mean_goodput": 5666.595064850194,
+        "std_goodput": 13.951784822695457,
+        "median_goodput": 5663.586145553056,
+        "mean_cost_per_1m": 1.258273523660477,
+        "eff_gpu_pct": 56.552747064043984,
         "breakdown_pct": {
-          "effective": 0.0,
-          "redundant": 0.0,
-          "reconfig": 0.0,
+          "effective": 56.552747064043984,
+          "redundant": 14.138186766010996,
+          "reconfig": 1.1892593847274655,
           "checkpoint": 0.0,
-          "unutilized": 100.0
+          "unutilized": 28.11980678521757
         },
-        "mean_migrations": 0.0,
-        "mean_rollbacks": 0.0,
+        "mean_migrations": 7.6,
+        "mean_rollbacks": 3.6,
         "n_runs": 10
       },
       "Parcae-Proactive": {

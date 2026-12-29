@@ -62,18 +62,18 @@ render_header(
 
 tab5, tab1, tab2, tab3, tab4 = st.tabs(
     [
-        "2.1 Kịch bản xác suất & Thay số công thức",
-        "2.2 Dấu vết AWS 1 giờ (2.400 lượt)",
-        "2.3 Ca chạy 6 giờ & Giới hạn dự báo",
-        "2.4 Cải tiến 1: ParcaeGuard (12 giờ)",
-        "2.5 Độ chính xác ARIMA(1,1,0)",
+        "2.1 Xác suất & Công thức",
+        "2.2 AWS 1 giờ (2.400 lượt)",
+        "2.3 Ca chạy 6 giờ",
+        "2.4 ParcaeGuard (12 giờ)",
+        "2.5 Sai số ARIMA",
     ]
 )
 
 with tab5:
     render_section("2.1", "Mô phỏng thu hồi ngẫu nhiên theo xác suất và kiểm chứng công thức từng phút")
     render_note(
-        "<b>Quy tắc sinh kịch bản công bằng:</b> Phút 1 khởi đầu đủ GPU. Từ phút 2 trở đi, mỗi GPU đang hoạt động bị thu hồi độc lập với xác suất <i>p_loss</i>, "
+        "<b>Chế độ: Chạy trực tiếp (Live Simulation) · Quy tắc sinh kịch bản công bằng:</b> Phút 1 khởi đầu đủ GPU. Từ phút 2 trở đi, mỗi GPU đang hoạt động bị thu hồi độc lập với xác suất <i>p_loss</i>, "
         "và mỗi vị trí đã thiếu từ đầu phút được cấp bù với xác suất <i>p_return</i>. Bốn phương án chạy trên <b>cùng chuỗi sự kiện và cùng danh sách vị trí máy bị mất</b>."
     )
     st.latex(
@@ -97,7 +97,7 @@ with tab5:
         seed = c1.number_input("Hạt giống ngẫu nhiên (Seed)", 0, 2**31 - 1, 42)
         loss = c2.number_input("Xác suất thu hồi mỗi GPU / phút (%)", 0.0, 100.0, 3.0)
         recovery = c2.number_input("Xác suất cấp lại mỗi GPU đang thiếu / phút (%)", 0.0, 100.0, 20.0)
-        go_run = st.form_submit_button("Thực thi mô phỏng và trích xuất phép tính", use_container_width=True)
+        go_run = st.form_submit_button("Thực thi mô phỏng và trích xuất phép tính", width="stretch")
 
     if go_run:
         st.session_state.pop("gpu_probability_result", None)
@@ -111,6 +111,13 @@ with tab5:
 
     result = st.session_state.get("gpu_probability_result")
     if result is not None:
+        res_model_name = build_model_spec(result["model"]).display_name
+        if result["model"] != model:
+            render_note(
+                f"<b>Lưu ý đồng bộ:</b> Kết quả bên dưới đang là của <b>{res_model_name}</b>. "
+                f"Nhấn <i>\"Thực thi mô phỏng và trích xuất phép tính\"</i> để chạy lại cho <b>{build_model_spec(model).display_name}</b>.",
+                caution=True,
+            )
         timeline = pd.DataFrame(result["timeline"])
         unit_item = "token" if result["unit"] == "tok/s" else "ảnh"
         best_pol = max(result["results"], key=lambda r: r["goodput"])
@@ -120,7 +127,7 @@ with tab5:
                 ("Số GPU khả dụng TB", f"{result['summary']['avg_gpus']:.1f} GPU", f"Thấp nhất: {result['summary']['min_gpus']} GPU"),
                 ("Số đợt thu hồi", f"{result['summary']['preemption_events']} đợt", f"Tổng số lượt mất máy: {result['summary']['preempted_gpus']}"),
                 ("Thông lượng cao nhất", best_pol["policy"], f"{best_pol['goodput']:,.1f} {result['unit']}"),
-                ("Cấu hình thí nghiệm", f"M = {result['parameters']['minutes']} phút", f"Seed = {result['parameters']['seed']}"),
+                ("Mô hình & Cấu hình", res_model_name, f"M = {result['parameters']['minutes']} phút · Seed = {result['parameters']['seed']}"),
             ]
         )
 
@@ -212,7 +219,7 @@ with tab5:
         )
         st.dataframe(
             res_table,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
             column_config={
                 f"Thông lượng ({result['unit']})": st.column_config.NumberColumn(format="%.1f"),
@@ -221,7 +228,7 @@ with tab5:
             },
         )
         with st.expander("Xem chi tiết biến động và tập vị trí GPU bị thu hồi theo từng phút"):
-            st.dataframe(timeline, use_container_width=True, hide_index=True)
+            st.dataframe(timeline, width="stretch", hide_index=True)
 
         st.download_button(
             "Tải tệp kết quả JSON",
@@ -233,7 +240,7 @@ with tab5:
 with tab1:
     render_section("2.2", "Đối chiếu trên 4 đoạn dấu vết AWS 1 giờ tiêu chuẩn (HA_SP, HA_DP, LA_DP, LA_SP)")
     render_note(
-        "Tổng hợp từ <b>2.400 lượt mô phỏng</b> (5 mô hình × 4 đoạn dấu vết × 6 chính sách × 20 seed). "
+        "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/macro_1h_summary.json</code>).</b> Tổng hợp từ <b>2.400 lượt mô phỏng</b> (5 mô hình × 4 đoạn dấu vết × 6 chính sách × 20 seed). "
         "Các nhãn <code>HA/LA</code> tương ứng độ sẵn sàng cao/thấp; <code>SP/DP</code> tương ứng tần suất thu hồi thưa/dày."
     )
     if not m1h:
@@ -297,9 +304,12 @@ with tab2:
         st.warning("Chưa tìm thấy tệp `macro_6h_h6_cont.json`.")
     else:
         render_note(
-            "<b>Phân tích trung thực sai lệch dự báo:</b> Trên chuỗi 6 giờ liên tục, dù Parcae vẫn vượt rõ rệt Varuna và Bamboo, "
-            "phương án <b>Parcae-Proactive</b> dùng dự báo ARIMA lại đạt thông lượng thấp hơn nhẹ (khoảng <b>2,5%</b> trên GPT-2 1.5B) so với <b>Parcae-Reactive</b>. "
-            "Nguyên nhân là các pha đảo chiều đột ngột khiến ARIMA kích hoạt một số lần chuyển cấu hình đón đầu không cần thiết. Phát hiện này là cơ sở để nhóm thiết kế <b>ParcaeGuard</b>.",
+            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/macro_6h_h6_cont.json</code>) · Phân tích trung thực dự báo ARIMA:</b> "
+            "Trên chuỗi 6 giờ thực tế <code>H6_CONT</code>, <b>Parcae-Proactive</b> vẫn vượt <b>Parcae-Reactive</b> "
+            "(GPT-2 1.5B: <b>36.322,0</b> vs <b>34.221,4 tok/s</b>, +6,1%; GPT-3 6.7B: <b>10.288,0</b> vs <b>7.977,5 tok/s</b>, +29,0%), "
+            "nhưng chi phí tái cấu hình tăng cao (<b>8,9%</b> vs <b>3,3%</b> GPU-hours trên GPT-2) và vẫn hụt <b>5,2%</b> so với <b>Parcae-Ideal</b> (38.295,6 tok/s) "
+            "do một số lần chuyển cấu hình đón đầu sai nhịp khi dấu vết đảo chiều đột ngột. Ở các chế độ biến động nhiễu mạnh hơn (Tab 2.4: <code>IID_30p</code>, <code>DIURNAL_WAVE</code>), "
+            "Parcae-Proactive tụt xuống thấp hơn Parcae-Reactive <b>5,4%–5,9%</b> — đây là động lực thiết kế <b>ParcaeGuard</b>.",
             caution=True,
         )
         fig_tr = go.Figure()
@@ -341,7 +351,7 @@ with tab2:
             for m_key, pol_map in m6h["results"].items()
             for pol, st_d in pol_map.items()
         ]
-        st.dataframe(pd.DataFrame(rows_6), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows_6), width="stretch", hide_index=True)
 
 with tab3:
     render_section("2.4", "Cải tiến 1 — ParcaeGuard: Cổng kiểm soát kỹ năng dự báo nhân quả (EWMA + Hysteresis)")
@@ -349,8 +359,13 @@ with tab3:
         st.warning("Chưa tìm thấy dữ liệu đánh giá ParcaeGuard.")
     else:
         render_note(
-            "<b>Nguyên lý ParcaeGuard:</b> So sánh trực tuyến sai số trung bình trượt mũ (EWMA) của ARIMA với phép dự báo giữ nguyên hiện trạng (persistence). "
-            "Khi chỉ số kỹ năng dự báo suy giảm dưới ngưỡng trễ (<i>hysteresis</i>), cổng tự động chặn các quyết định tái cấu hình chủ động mạo hiểm và quay về chế độ phản ứng an toàn."
+            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>macro_guard_stress.json</code> & <code>macro_12h_guard.json</code>) · Nguyên lý ParcaeGuard:</b> "
+            "So sánh trực tuyến sai số trung bình trượt mũ (EWMA) của ARIMA với phép dự báo giữ nguyên hiện trạng (persistence). "
+            "Khi chỉ số kỹ năng dự báo suy giảm dưới ngưỡng trễ (<i>hysteresis</i>), cổng tự động chặn các quyết định tái cấu hình chủ động mạo hiểm và quay về chế độ phản ứng an toàn.<br>"
+            "• <b>Điểm mạnh ghi nhận:</b> Trên các chế độ biến động gắt <code>IID_30p</code> (<b>28.972</b> vs 28.348 tok/s), <code>DIURNAL_WAVE</code> (<b>28.027</b> vs 26.967 tok/s, +3,9%) "
+            "và trên <b>GPT-3 (6.7B) 12 giờ</b> (<b>7.630,9</b> vs 7.021,1 tok/s, <b>+8,7%</b>; giảm thời gian <i>reconfig</i> từ 24,4% xuống 5,1%), ParcaeGuard cải thiện rõ rệt so với Parcae-Proactive.<br>"
+            "• <b>Đánh đổi trung thực:</b> Trên các kịch bản mà ARIMA dự báo khá tốt như <b>GPT-2 (1.5B) 12 giờ</b> (29.018,8 vs 32.556,5 tok/s) hay <code>MARKOV_BURST</code> (28.706,7 vs 30.088,3 tok/s), "
+            "ngưỡng trễ bảo thủ của cổng làm giảm số lần mở rộng sớm và tăng tỷ lệ GPU chưa dùng (<i>unutilized</i> = 29,2%)."
         )
         s_rows = [
             {"Chế độ biến động": reg, "Phương án": pol, "Goodput (tok/s)": st_d["mean_goodput"]}
@@ -375,7 +390,7 @@ with tab3:
             for m_key, pmap in m12h["results"].items()
             for pol, st_d in pmap.items()
         ]
-        st.dataframe(pd.DataFrame(r12), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(r12), width="stretch", hide_index=True)
 
 with tab4:
     render_section("2.5", "Đánh giá sai số dự báo L1 của ARIMA(1,1,0) trên chuỗi 12 giờ AWS")
@@ -392,7 +407,11 @@ with tab4:
             for pred_name, hmap in pred_eval["l1_errors"].items()
             for h, vals in hmap.items()
         ]
-        st.dataframe(pd.DataFrame(l1_rows), use_container_width=True, hide_index=True)
+        render_note(
+            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/predictor_eval.json</code>).</b> "
+            "Đánh giá sai số dự báo tuyệt đối trung bình (L1) của ARIMA(1,1,0) so với các đường cơ sở trên toàn bộ chuỗi 708 phút AWS p3trace."
+        )
+        st.dataframe(pd.DataFrame(l1_rows), width="stretch", hide_index=True)
 
         fig_p = go.Figure()
         fig_p.add_trace(

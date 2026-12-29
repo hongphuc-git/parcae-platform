@@ -668,7 +668,7 @@ def style_plotly(
     return fig
 
 
-def render_plotly(fig: go.Figure) -> None:
+def render_plotly(fig: go.Figure, top_margin: int = 38, legend_y: float = 1.03) -> None:
     # Extract any Plotly layout title into a dedicated HTML header above the canvas
     # so horizontal top legends NEVER collide with chart titles.
     raw_title = fig.layout.title.text if (fig.layout and fig.layout.title) else None
@@ -676,11 +676,11 @@ def render_plotly(fig: go.Figure) -> None:
         st.markdown(f'<div class="chart-caption-title">{html.escape(str(raw_title))}</div>', unsafe_allow_html=True)
         fig.update_layout(title=None)
     fig.update_layout(
-        margin=dict(l=24, r=20, t=38, b=28),
+        margin=dict(l=24, r=20, t=top_margin, b=28),
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=1.03,
+            y=legend_y,
             xanchor="left",
             x=0,
             bgcolor="rgba(0,0,0,0)",
@@ -689,7 +689,7 @@ def render_plotly(fig: go.Figure) -> None:
     )
     st.plotly_chart(
         fig,
-        use_container_width=True,
+        width="stretch",
         theme="streamlit",
         config={"scrollZoom": False, "displaylogo": False},
     )
@@ -727,9 +727,10 @@ def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = 
         f"(cực đại ở 32 GPU: <b>{html.escape(best32_str)}</b>); cỡ lô <b>Global Batch = {model.train_batch_size}</b> "
         f"(micro-batch = {model.micro_batch_size}, {html.escape(unit_conv)}); miền chia tầng hợp lệ <b>P ∈ [{model.min_pp}, {model.max_pp}]</b>{html.escape(ig_p)}.<br>"
         f"• <b>Đưa vào thời gian chuyển cấu hình <i>h_t</i>:</b> Kiến trúc <b>{len(model.layer_params)} khối lớp</b> với "
-        f"<b>{model.total_params / 1e6:,.2f} triệu tham số</b> × {bytes_per_param} byte (FP32 + {model.optim_state_cnt} trạng thái optimizer) = "
+        f"<b>{model.total_params / 1e6:,.2f} triệu tham số</b> × {bytes_per_param} byte (ước lượng bộ nhớ trạng thái của bộ mô phỏng: FP32 + {model.optim_state_cnt} trạng thái optimizer) = "
         f"<b>{total_state_gib:.2f} GiB trạng thái</b> (chia theo <i>P</i> tầng để tra độ trễ P2P 10 Gb/s), cộng chi phí "
-        f"Rendezvous (<b>{model.rdzv_time_ms / 1000:.1f}s</b>), khởi tạo tiến trình (<b>{model.proc_time_ms:.0f} ms</b>), dựng mô hình và tạo nhóm NCCL."
+        f"Rendezvous (<b>{model.rdzv_time_ms / 1000:.1f}s</b>), khởi tạo tiến trình (<b>{model.proc_time_ms:.0f} ms</b>), dựng mô hình và tạo nhóm NCCL.<br>"
+        f"<span style='opacity:0.82'><i>Lưu ý:</i> Các giá trị <i>h_t</i> là ước lượng chi phí chuyển trạng thái theo mô hình; dashboard không huấn luyện GPT-2/GPT-3 thật trên 32 GPU vật lý.</span>"
     )
 
     if show_catalog_expander:
@@ -754,7 +755,7 @@ def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = 
                     }
                 )
             st.markdown("**1. Đối chiếu hồ sơ tham số của 5 mô hình trong bộ mô phỏng**")
-            st.dataframe(pd.DataFrame(cat_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(cat_rows), width="stretch", hide_index=True)
 
             prof_rows = [
                 {
@@ -771,5 +772,5 @@ def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = 
                 )
             ]
             st.markdown(f"**2. Bảng tra thông lượng thực nghiệm V100 `q(D, P)` của {model.display_name} ({len(prof_rows)} cấu hình)**")
-            st.dataframe(pd.DataFrame(prof_rows), use_container_width=True, hide_index=True, height=260)
+            st.dataframe(pd.DataFrame(prof_rows), width="stretch", hide_index=True, height=260)
 

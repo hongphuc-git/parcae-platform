@@ -53,10 +53,11 @@ if not conv or not elastic:
 else:
     render_section("4.1", "Vai trò kiểm chứng và Cải tiến 3 (Elastic Gradient Accumulation)")
     render_note(
-        "<b>Ranh giới phương pháp:</b> Hai tầng mô phỏng Vĩ mô và Vi mô chỉ tính toán thời gian và sản lượng, không cập nhật trọng số mạng nơ-ron. "
-        "Do đó nhóm xây dựng nguyên mẫu 6 tiến trình PyTorch thực thi lan truyền xuôi/ngược thật trên mô hình thu nhỏ.<br>"
-        "<b>Cải tiến 3:</b> Khi cụm bị thu hồi làm số nhánh giảm từ <i>D = 2</i> xuống <i>D = 1</i>, nếu giữ nguyên số micro-batch mỗi nhánh thì <i>Global Batch Size</i> bị tụt một nửa (từ 128 xuống 64), làm lệch quỹ đạo tối ưu hóa. "
-        "Cơ chế <b>Elastic Gradient Accumulation</b> tự động nhân đôi số bước tích lũy gradient trước mỗi lần <code>optimizer.step()</code> để giữ bất biến <b>Global Batch Size = 128</b>."
+        "<b>Nguồn: Kết quả JSON dựng sẵn (<code>gloo_6cpu_convergence.json</code> & <code>gloo_elastic_accum.json</code>) · Ranh giới phương pháp:</b> "
+        "Hai tầng mô phỏng Vĩ mô và Vi mô chỉ tính toán thời gian và sản lượng, không cập nhật trọng số mạng nơ-ron. "
+        "Do đó nhóm xây dựng nguyên mẫu 6 tiến trình PyTorch (backend <code>gloo</code> trên CPU) thực thi lan truyền xuôi/ngược thật trên mô hình phân loại tổng hợp thu nhỏ.<br>"
+        "<b>Cải tiến 3:</b> Khi cụm bị thu hồi làm số nhánh giảm từ <i>D = 2</i> xuống <i>D = 1</i>, nếu giữ nguyên số micro-batch mỗi nhánh thì <i>Global Batch Size</i> bị tụt một nửa (từ 128 xuống 64), làm lệch quỹ đạo tối ưu hóa (độ chính xác cuối của Parcae giảm còn <b>82,8%</b>). "
+        "Cơ chế <b>Elastic Gradient Accumulation</b> tự động nhân đôi số bước tích lũy gradient trước mỗi lần <code>optimizer.step()</code> để giữ bất biến <b>Global Batch Size = 128</b> và khôi phục độ chính xác <b>100,0%</b>."
     )
 
     el_run = elastic["runs"].get("Parcae-ElasticAccum", {})
@@ -74,22 +75,41 @@ else:
         ]
     )
 
-    render_section("4.2", "Bảng đối chiếu hội tụ và quỹ đạo Loss qua các vòng tái cấu hình")
+    render_section("4.2", "Đối chiếu Parcae vs Checkpoint-Restart và tác động của Elastic Gradient Accumulation")
+
+    st.markdown("**1. Đối chiếu cơ chế chịu lỗi thực tế trên 6 tiến trình CPU (`gloo_6cpu_convergence.json`)**")
+    conv_rows = []
+    for cname, cr in conv["runs"].items():
+        ms = cr.get("migration_stats", {})
+        conv_rows.append(
+            {
+                "Phương án": cname,
+                "Thời gian (s)": round(cr["elapsed_s"], 2),
+                "Thông lượng (mẫu/s)": round(cr["throughput_samples_per_s"], 1),
+                "Rollback": int(ms.get("rollbacks", 0)),
+                "P2P (MB)": round(float(ms.get("inter_mb", 0.0)), 3),
+                "Ckpt (MB)": round(float(ms.get("ckpt_mb", 0.0)), 3),
+                "Acc cuối (%)": round(cr["final_accuracy_pct"], 1),
+            }
+        )
+    st.dataframe(pd.DataFrame(conv_rows), width="stretch", hide_index=True)
+
+    st.markdown("**2. Kiểm chứng bất biến Global Batch Size = 128 với Elastic Gradient Accumulation (`gloo_elastic_accum.json`)**")
     rows = []
     for name, r in elastic["runs"].items():
         l1 = 0.0 if name == "On-Demand" else elastic["l1_loss_vs_ondemand"].get(name, 0.0)
         rows.append(
             {
-                "Chế độ thực thi (6 tiến trình)": name,
-                "Thời gian chạy (s)": round(r["elapsed_s"], 2),
+                "Chế độ": name,
+                "Thời gian (s)": round(r["elapsed_s"], 2),
                 "Thông lượng (mẫu/s)": round(r["throughput_samples_per_s"], 1),
-                "Tập Global Batch ghi nhận": str(r["unique_global_batches"]),
-                "Độ chính xác cuối (%)": round(r["final_accuracy_pct"], 1),
-                "Cross-Entropy Loss cuối": round(r["final_loss"], 4),
-                "Sai lệch L1 Loss so với On-Demand": round(l1, 5),
+                "Global Batch": str(r["unique_global_batches"]),
+                "Acc cuối (%)": round(r["final_accuracy_pct"], 1),
+                "Loss cuối": round(r["final_loss"], 4),
+                "L1 Loss vs OD": round(l1, 5),
             }
         )
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
     c1, c2 = st.columns(2, gap="medium")
     with c1:

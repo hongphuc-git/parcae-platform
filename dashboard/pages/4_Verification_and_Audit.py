@@ -41,7 +41,7 @@ st.markdown(
         <div class="concept-card">
             <div class="concept-title">2. Hai mặt của dự báo chủ động</div>
             <div class="concept-body">
-                Dự báo giúp chuẩn bị cấu hình bền vững trước khi mất máy, nhưng khi chuỗi biến động đảo chiều gắt (như ca 6 giờ <code>H6_CONT</code>), sai số ARIMA có thể làm giảm nhẹ thông lượng (-2,5%) so với phản ứng — được khắc phục bởi cổng <b>ParcaeGuard</b>.
+                Dự báo ARIMA giúp chuẩn bị cấu hình trước khi mất máy trên dấu vết AWS thực tế, nhưng ở các chế độ biến động nhiễu gắt (<code>IID_30p</code>, <code>DIURNAL_WAVE</code>), Parcae-Proactive tụt <b>5,4%–5,9%</b> dưới Parcae-Reactive. Cổng <b>ParcaeGuard</b> cải thiện rõ ở chế độ biến động cao và trên GPT-3 12h (<b>+8,7%</b>), đổi lại hơi bảo thủ trên chuỗi mượt như GPT-2 12h.
             </div>
         </div>
         <div class="concept-card muted">
@@ -67,7 +67,7 @@ else:
     render_metrics(
         [
             ("Tệp kết quả đạt chuẩn", f"{manifest['total_passed']} / {manifest['total_expected']}", "Kiểm tra hữu hạn, không NaN / Inf"),
-            ("Kiểm thử đơn vị & tích hợp", "18 / 18 đạt", "Macro · SimPy DES · Gloo · Xác suất"),
+            ("Kiểm thử đơn vị & tích hợp", "18 kiểm thử", "17 cốt lõi + 1 PyTorch Gloo (khi có torch)"),
             ("Dung lượng kho kết quả", f"{total_bytes / 1024:.1f} KB", "Thư mục results/raw/"),
             ("Trạng thái kiểm chứng CI", "Đạt 100%" if all_ok else "Cần kiểm tra", "GitHub Actions tự động xác nhận"),
         ]
@@ -92,7 +92,7 @@ else:
     ]
     st.dataframe(
         pd.DataFrame(rows),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "Dung lượng (bytes)": st.column_config.NumberColumn(format="%d"),

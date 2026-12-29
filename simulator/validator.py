@@ -44,4 +44,10 @@ def validate_macro_run(result: MacroRunResult, model: ModelSpec, trace: SpotTrac
     if diff > 1e-4:
         errors.append(f"GPU-seconds conservation violation: diff={diff:.6e}")
 
+    # Physical consistency: cannot produce throughput with zero effective GPU compute time
+    if result.total_units > 1e-9 and result.effective_comp_s <= 1e-9:
+        errors.append(
+            f"Non-zero output ({result.total_units:.2f}) with zero effective GPU-seconds ({result.effective_comp_s:.2f})"
+        )
+
     return errors

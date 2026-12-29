@@ -92,6 +92,13 @@ class TestParcaePlatform(unittest.TestCase):
         la_sp = get_trace_slice(TRACE_PATH, "LA_SP")  # avg 14.633 < bamboo_default_pp=23
         res = simulate_bamboo(gpt3, la_sp, seed=0)
         self.assertEqual(res.goodput, 0.0)
+        # When N >= 23 (e.g. HA_SP), Bamboo must account for active P=23 GPU-seconds consistently
+        ha_sp = get_trace_slice(TRACE_PATH, "HA_SP")
+        res_hi = simulate_bamboo(gpt3, ha_sp, seed=0)
+        self.assertEqual(validate_macro_run(res_hi, gpt3, ha_sp), [])
+        self.assertGreater(res_hi.goodput, 0.0)
+        self.assertGreater(res_hi.effective_gpu_pct, 0.0)
+        self.assertGreater(res_hi.redundant_comp_s, 0.0)
 
     def test_08_macro_validator_all_policies(self) -> None:
         gpt2 = build_model_spec("gpt-1.5b")
