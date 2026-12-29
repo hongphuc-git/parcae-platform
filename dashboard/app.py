@@ -96,16 +96,15 @@ st.markdown(
 # --- SLIDE 1.2: LIVEPUT & FIGURE 3 ---
 render_section("1.2", "Chỉ tiêu Liveput: Vì sao tốc độ tĩnh cao nhất chưa hẳn bền vững nhất?")
 
-c_eq, c_fig3 = st.columns([1.05, 1.35], gap="large")
+st.latex(r"\mathrm{Liveput}(D, P, V) = \mathbb{E}_{\vec{v} \sim V}\!\big[\,q(D_{\vec{v}}, P_{\vec{v}})\,\big]")
+
+c_eq, c_fig3 = st.columns([1.0, 1.25], gap="large")
 with c_eq:
-    st.markdown("**Định nghĩa thông lượng kỳ vọng dưới phân phối thu hồi $V$:**")
-    st.latex(r"\mathrm{Liveput}(D, P, V) = \mathbb{E}_{\vec{v} \sim V}\!\big[\,q(D_{\vec{v}}, P_{\vec{v}})\,\big]")
-    st.caption("Trong đó q(D_v, P_v) là thông lượng của cấu hình còn lại sau khi vector thu hồi v xảy ra.")
     render_note(
         "<b>Ví dụ 6 GPU (Hình 3 bài báo gốc):</b><br>"
         "• <b>Cấu hình A (D = 2, P = 3):</b> 2 nhánh dài 3 GPU, mỗi nhánh 50 mẫu/s → đủ máy đạt <b>100 mẫu/s</b>.<br>"
         "• <b>Cấu hình B (D = 3, P = 2):</b> 3 nhánh ngắn 2 GPU, mỗi nhánh 30 mẫu/s → đủ máy đạt <b>90 mẫu/s</b>.<br>"
-        "Khi mất ngẫu nhiên <i>k = 1</i> hoặc <i>2</i> GPU mà chưa kịp chia lại tầng, một nhánh chỉ còn sống nếu không mất GPU nào trong nhánh. Cấu hình B có nhánh ngắn hơn nên giữ được kỳ vọng thông lượng cao hơn hẳn."
+        "Khi mất ngẫu nhiên <i>k = 1</i> hoặc <i>2</i> GPU mà chưa kịp chia lại tầng, một nhánh chỉ còn hoạt động nếu không mất GPU nào trong nhánh. Cấu hình B có nhánh ngắn hơn nên giữ được thông lượng kỳ vọng Liveput cao hơn."
     )
 
 
@@ -115,47 +114,48 @@ def _fig3_tput(d: int, p: int) -> float:
 
 rows_f3 = [
     {
-        "Số GPU mất (k)": k,
-        "Cấu hình A (D=2, P=3)": round(compute_exact_liveput(2, 3, k, _fig3_tput), 1),
-        "Cấu hình B (D=3, P=2)": round(compute_exact_liveput(3, 2, k, _fig3_tput), 1),
+        "k": k,
+        "A (D=2, P=3)": round(compute_exact_liveput(2, 3, k, _fig3_tput), 1),
+        "B (D=3, P=2)": round(compute_exact_liveput(3, 2, k, _fig3_tput), 1),
     }
     for k in (0, 1, 2)
 ]
 df_f3 = pd.DataFrame(rows_f3)
+with c_eq:
+    st.dataframe(df_f3, use_container_width=True, hide_index=True)
 
 with c_fig3:
     fig3 = go.Figure()
     fig3.add_trace(
         go.Bar(
-            name="Cấu hình A: D=2, P=3 (Tĩnh nhanh hơn)",
-            x=[f"k = {k}" for k in df_f3["Số GPU mất (k)"]],
-            y=df_f3["Cấu hình A (D=2, P=3)"],
+            name="Cấu hình A (D=2, P=3)",
+            x=[f"k = {k}" for k in df_f3["k"]],
+            y=df_f3["A (D=2, P=3)"],
             marker_color="#94a3b8",
-            text=df_f3["Cấu hình A (D=2, P=3)"],
+            text=df_f3["A (D=2, P=3)"],
             textposition="outside",
         )
     )
     fig3.add_trace(
         go.Bar(
-            name="Cấu hình B: D=3, P=2 (Liveput cao hơn khi mất máy)",
-            x=[f"k = {k}" for k in df_f3["Số GPU mất (k)"]],
-            y=df_f3["Cấu hình B (D=3, P=2)"],
-            marker_color="#0d6e6e",
-            text=df_f3["Cấu hình B (D=3, P=2)"],
+            name="Cấu hình B (D=3, P=2)",
+            x=[f"k = {k}" for k in df_f3["k"]],
+            y=df_f3["B (D=3, P=2)"],
+            marker_color="#0d9488",
+            text=df_f3["B (D=3, P=2)"],
             textposition="outside",
         )
     )
     fig3.update_layout(barmode="group")
     style_plotly(
         fig3,
-        height=265,
+        height=290,
         x_title="Số GPU bị thu hồi đồng thời (k)",
         y_title="Liveput kỳ vọng (mẫu/giây)",
         lock_positive_y=True,
         y_upper=118,
     )
     render_plotly(fig3)
-    st.dataframe(df_f3, use_container_width=True, hide_index=True)
 
 # --- SLIDE 1.3: 60-SECOND CONTROL LOOP ---
 render_section("1.3", "Vòng lặp ra quyết định mỗi 60 giây trong bộ mô phỏng Vĩ mô")

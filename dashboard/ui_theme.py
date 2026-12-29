@@ -27,7 +27,7 @@ POLICY_COLORS: Dict[str, str] = {
 THEME_CSS = """
 <style>
 .block-container {
-    padding-top: 1.5rem !important;
+    padding-top: 2.8rem !important;
     padding-bottom: 2.6rem !important;
     max-width: 1260px !important;
 }
