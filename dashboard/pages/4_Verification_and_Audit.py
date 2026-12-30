@@ -28,26 +28,28 @@ render_header(
     "Tổng hợp những kết luận rút ra từ quá trình tái hiện Parcae, ranh giới trung thực giữa mô phỏng và phần cứng thực tế, cùng bảng kiểm tra toàn vẹn 14 tệp dữ liệu gốc.",
 )
 
-render_section("5.1", "Tổng kết kết quả chính và ranh giới nghiên cứu")
+render_section("5.1", "Tổng kết kết quả chính, 3 cải tiến kỹ thuật và ranh giới nghiên cứu")
 st.markdown(
     """
     <div class="concept-grid">
         <div class="concept-card accent">
-            <div class="concept-title">1. Giá trị của chuyển cấu hình trực tiếp</div>
+            <div class="concept-title">1. Giá trị cốt lõi của Parcae (Chuyển cấu hình trực tiếp)</div>
             <div class="concept-body">
-                Tránh được chi phí hủy bước dở dang (<i>rollback</i>) của Varuna và không phải gánh 18%–20% tính toán dư thừa cố định như Bamboo, đặc biệt hiệu quả khi số lượng Spot GPU giảm xuống dưới độ sâu pipeline cố định.
+                Tránh được chi phí hủy bước dở dang (<i>rollback</i>) của Varuna và không phải gánh 18%–20% tính toán dư thừa cố định như Bamboo; đặc biệt hiệu quả khi số Spot GPU giảm dưới độ sâu pipeline cố định <i>P</i>.
             </div>
         </div>
         <div class="concept-card">
-            <div class="concept-title">2. Hai mặt của dự báo chủ động</div>
+            <div class="concept-title">2. Tổng kết 3 cải tiến mở rộng của nhóm</div>
             <div class="concept-body">
-                Dự báo ARIMA giúp chuẩn bị cấu hình trước khi mất máy trên dấu vết AWS thực tế, nhưng ở các chế độ biến động nhiễu gắt (<code>IID_30p</code>, <code>DIURNAL_WAVE</code>), Parcae-Proactive tụt <b>5,4%–5,9%</b> dưới Parcae-Reactive. Cổng <b>ParcaeGuard</b> cải thiện rõ ở chế độ biến động cao và trên GPT-3 12h (<b>+8,7%</b>), đổi lại hơi bảo thủ trên chuỗi mượt như GPT-2 12h.
+                <b>(1) ParcaeGuard (Phần 2.5):</b> Chặn dự báo ARIMA sai nhịp ở chế độ nhiễu gắt (<code>IID_30p</code>, <code>DIURNAL_WAVE</code>) và tăng <b>+8,7%</b> trên GPT-3 12h (đổi lại bảo thủ hơn trên chuỗi mượt GPT-2 12h).<br>
+                <b>(2) Mạng 2 tầng NVLink/Ethernet (Phần 3.4):</b> Giảm mạnh nghẽn đồng bộ Ring-AllReduce so với mạng phẳng 10 Gb/s.<br>
+                <b>(3) Elastic Gradient Accumulation (Phần 4):</b> Bảo toàn bất biến <b>Global Batch Size = 128</b> và khôi phục độ chính xác từ <b>82,8% → 100,0%</b> khi co giãn nhánh.
             </div>
         </div>
         <div class="concept-card muted">
-            <div class="concept-title">3. Ranh giới trung thực của mô phỏng</div>
+            <div class="concept-title">3. Ranh giới trung thực của nghiên cứu</div>
             <div class="concept-body">
-                Nhóm không thuê cụm 32 GPU V100 AWS thật để huấn luyện GPT-2/GPT-3 đầy đủ; phần hiệu năng cụm dựa trên phát lại dấu vết và bảng đo V100 công bố của tác giả, kết hợp kiểm chứng cơ chế cập nhật trọng số trên quy mô nhỏ.
+                Nhóm không thuê cụm 32 GPU V100 AWS thật để huấn luyện GPT-2/GPT-3 đầy đủ; tầng Vĩ mô và Vi mô dựa trên phát lại dấu vết AWS kết hợp bảng đo V100 công bố của tác giả, còn tầng thực nghiệm cập nhật trọng số thật được kiểm chứng trên mô hình MLP 3 tầng (6 tiến trình CPU Gloo).
             </div>
         </div>
     </div>

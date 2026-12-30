@@ -98,6 +98,10 @@ st.markdown(
 render_section("1.2", "Chỉ tiêu Liveput: Vì sao tốc độ tĩnh cao nhất chưa hẳn bền vững nhất?")
 
 st.latex(r"\mathrm{Liveput}(D, P, V) = \mathbb{E}_{\vec{v} \sim V}\!\big[\,q(D_{\vec{v}}, P_{\vec{v}})\,\big]")
+st.caption(
+    "Trong đó: (D, P) là cấu hình D nhánh dữ liệu × P tầng pipeline; v⃗ là một tình huống cụ thể GPU nào còn sống/bị thu hồi; "
+    "V là phân bố xác suất của các tình huống thu hồi có thể xảy ra; q(D_v⃗, P_v⃗) là thông lượng mà các nhánh còn nguyên vẹn tiếp tục duy trì được."
+)
 
 c_eq, c_fig3 = st.columns([1.0, 1.25], gap="large")
 with c_eq:
@@ -202,7 +206,9 @@ st.caption(
 render_section("1.4", "Mô phỏng tương tác trên cụm 32 GPU: Tái cấu hình và sản lượng 5 phút")
 render_note(
     "<b>Chế độ: Chạy trực tiếp (Live Simulation).</b> Phút 1 cụm khởi chạy với đủ <b>32 GPU</b>; đầu phút 2 nhà cung cấp thu hồi đúng số lượng GPU được chọn bên dưới. "
-    "Cả bốn phương án chịu chung một tập vị trí GPU bị mất để đối chiếu trực tiếp cách xếp lại pipeline và tổn thất tiến độ (dựa trên bảng đo V100 của tác giả, không huấn luyện trọng số thật)."
+    "Cả bốn phương án chịu chung một tập vị trí GPU bị mất để đối chiếu trực tiếp cách xếp lại pipeline và tổn thất tiến độ (dựa trên bảng đo V100 của tác giả, không huấn luyện trọng số thật).<br>"
+    "<span style='opacity:0.86'><i>Phân biệt 2 chế độ Parcae:</i> <b>Parcae-Reactive</b> chỉ tái cấu hình phản ứng sau khi đã biết số GPU mất; "
+    "<b>Parcae-Proactive</b> dùng dự báo ARIMA để chuyển cấu hình chủ động trước biến động.</span>"
 )
 
 

@@ -61,13 +61,13 @@ render_header(
     "Đối chiếu thông lượng hữu ích, chi phí USD và phân rã thời gian GPU trên dấu vết AWS p3.2xlarge thực tế (2.400 lượt 1 giờ, 300 lượt 6 giờ, 350 lượt 12 giờ) cùng công cụ thay số trực tiếp vào công thức.",
 )
 
-tab5, tab1, tab2, tab3, tab4 = st.tabs(
+tab5, tab1, tab2, tab4, tab3 = st.tabs(
     [
         "2.1 Xác suất & Công thức",
         "2.2 AWS 1 giờ (2.400 lượt)",
         "2.3 Ca chạy 6 giờ",
-        "2.4 ParcaeGuard (12 giờ)",
-        "2.5 Sai số ARIMA",
+        "2.4 Sai số ARIMA",
+        "2.5 ParcaeGuard (12 giờ)",
     ]
 )
 
@@ -246,7 +246,8 @@ with tab1:
     render_section("2.2", "Đối chiếu trên 4 đoạn dấu vết AWS 1 giờ tiêu chuẩn (HA_SP, HA_DP, LA_DP, LA_SP)")
     render_note(
         "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/macro_1h_summary.json</code>).</b> Tổng hợp từ <b>2.400 lượt mô phỏng</b> (5 mô hình × 4 đoạn dấu vết × 6 chính sách × 20 seed). "
-        "Các nhãn <code>HA/LA</code> tương ứng độ sẵn sàng cao/thấp; <code>SP/DP</code> tương ứng tần suất thu hồi thưa/dày."
+        "Các nhãn <code>HA/LA</code> tương ứng độ sẵn sàng cao/thấp; <code>SP/DP</code> tương ứng tần suất thu hồi thưa/dày. "
+        "Ngoài 4 phương án ở Phần 1, bảng bổ sung <b>On-Demand</b> (mốc trần cố định 32 GPU) và <b>Parcae-Ideal</b> (trần lý tưởng biết trước quỹ đạo GPU tương lai)."
     )
     if not m1h:
         st.warning("Chưa tìm thấy tệp `macro_1h_summary.json`.")
@@ -313,7 +314,7 @@ with tab2:
             "Trên chuỗi 6 giờ thực tế <code>H6_CONT</code>, <b>Parcae-Proactive</b> vẫn vượt <b>Parcae-Reactive</b> "
             "(GPT-2 1.5B: <b>36.322,0</b> vs <b>34.221,4 tok/s</b>, +6,1%; GPT-3 6.7B: <b>10.288,0</b> vs <b>7.977,5 tok/s</b>, +29,0%), "
             "nhưng chi phí tái cấu hình tăng cao (<b>8,9%</b> vs <b>3,3%</b> GPU-hours trên GPT-2) và vẫn hụt <b>5,2%</b> so với <b>Parcae-Ideal</b> (38.295,6 tok/s) "
-            "do một số lần chuyển cấu hình đón đầu sai nhịp khi dấu vết đảo chiều đột ngột. Ở các chế độ biến động nhiễu mạnh hơn (Tab 2.4: <code>IID_30p</code>, <code>DIURNAL_WAVE</code>), "
+            "do một số lần chuyển cấu hình đón đầu sai nhịp khi dấu vết đảo chiều đột ngột. Ở các chế độ biến động nhiễu mạnh hơn (Tab 2.5: <code>IID_30p</code>, <code>DIURNAL_WAVE</code>), "
             "Parcae-Proactive tụt xuống thấp hơn Parcae-Reactive <b>5,4%–5,9%</b> — đây là động lực thiết kế <b>ParcaeGuard</b>.",
             caution=True,
         )
@@ -363,7 +364,7 @@ with tab2:
         st.dataframe(pd.DataFrame(rows_6), width="stretch", hide_index=True)
 
 with tab3:
-    render_section("2.4", "Cải tiến 1 — ParcaeGuard: Cổng kiểm soát kỹ năng dự báo nhân quả (EWMA + Hysteresis)")
+    render_section("2.5", "Cải tiến 1 — ParcaeGuard: Cổng kiểm soát kỹ năng dự báo nhân quả (EWMA + Hysteresis)")
     if not m12h or not mstress:
         st.warning("Chưa tìm thấy dữ liệu đánh giá ParcaeGuard.")
     else:
@@ -402,7 +403,7 @@ with tab3:
         st.dataframe(pd.DataFrame(r12), width="stretch", hide_index=True)
 
 with tab4:
-    render_section("2.5", "Đánh giá sai số dự báo L1 của ARIMA(1,1,0) trên chuỗi 12 giờ AWS")
+    render_section("2.4", "Đánh giá sai số dự báo L1 của ARIMA(1,1,0) trên chuỗi 12 giờ AWS")
     if not pred_eval:
         st.warning("Chưa tìm thấy tệp `predictor_eval.json`.")
     else:

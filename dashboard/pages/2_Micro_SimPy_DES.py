@@ -80,12 +80,12 @@ render_header(
     "Làm rõ những hiện tượng mức Vĩ mô (trung bình 60 giây) không nhìn thấy: khoảng trống pipeline (bubble), trễ truyền kích hoạt P2P, nghẽn đồng bộ Ring-AllReduce và phần tính toán bị hủy khi thu hồi xảy ra giữa bước.",
 )
 
-t0, t1, t2, t3 = st.tabs(
+t0, t2, t1, t3 = st.tabs(
     [
-        "3.1 Mô phỏng trực tiếp 1 bước 1F1B",
-        "3.2 Biểu đồ Gantt 120s (Thu hồi giữa bước)",
-        "3.3 Đối chiếu công thức giải tích",
-        "3.4 Cải tiến 2: Mạng 2 tầng NVLink/Ethernet",
+        "3.1 Mô phỏng 1 bước 1F1B",
+        "3.2 Đối chiếu công thức giải tích",
+        "3.3 Biểu đồ Gantt 120s",
+        "3.4 Cải tiến 2: Mạng 2 tầng NVLink",
     ]
 )
 
@@ -200,7 +200,7 @@ with t0:
     render_plotly(fig_live)
 
 with t1:
-    render_section("3.2", "Biểu đồ Gantt 120 giây khi xảy ra ngắt thu hồi ngay giữa bước (BERT-Large, 8 GPU)")
+    render_section("3.3", "Biểu đồ Gantt 120 giây khi xảy ra ngắt thu hồi ngay giữa bước (BERT-Large, 8 GPU)")
     if not exp2:
         st.warning("Chưa tìm thấy tệp `des_gantt_120s.json`.")
     else:
@@ -302,7 +302,7 @@ with t1:
                 )
 
 with t2:
-    render_section("3.3", "Kiểm chứng bộ giải SimPy đối chiếu với công thức đường tới hạn giải tích")
+    render_section("3.2", "Kiểm chứng bộ giải SimPy đối chiếu với công thức đường tới hạn giải tích")
     if not exp1:
         st.warning("Chưa tìm thấy tệp `des_bubble_scaling.json`.")
     else:

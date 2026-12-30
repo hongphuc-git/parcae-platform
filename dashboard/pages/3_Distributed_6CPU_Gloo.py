@@ -56,7 +56,9 @@ else:
     render_note(
         "<b>Nguồn: Kết quả JSON dựng sẵn (<code>gloo_6cpu_convergence.json</code> & <code>gloo_elastic_accum.json</code>) · Ranh giới phương pháp:</b> "
         "Hai tầng mô phỏng Vĩ mô và Vi mô chỉ tính toán thời gian và sản lượng, không cập nhật trọng số mạng nơ-ron. "
-        "Do đó nhóm xây dựng nguyên mẫu 6 tiến trình PyTorch (backend <code>gloo</code> trên CPU) thực thi lan truyền xuôi/ngược thật trên mô hình phân loại tổng hợp thu nhỏ.<br>"
+        "Do đó nhóm xây dựng nguyên mẫu 6 tiến trình PyTorch (backend <code>gloo</code> trên CPU) thực thi lan truyền xuôi/ngược và cập nhật trọng số thật trên "
+        "<b>mạng MLP 3 tầng</b> (<code>Stage0Net → Stage1Net → Stage2Net</code>, chia theo <i>P = 3</i> tầng × <i>D = 2</i> nhánh = 6 tiến trình CPU; "
+        "tập dữ liệu phân loại tổng hợp <b>512 mẫu, 32 đặc trưng, 4 lớp</b> trong <code>multi_cpu_prototype/dist_runtime.py</code>).<br>"
         "<b>Cải tiến 3:</b> Khi cụm bị thu hồi làm số nhánh giảm từ <i>D = 2</i> xuống <i>D = 1</i>, nếu giữ nguyên số micro-batch mỗi nhánh thì <i>Global Batch Size</i> bị tụt một nửa (từ 128 xuống 64), làm lệch quỹ đạo tối ưu hóa (độ chính xác cuối của Parcae giảm còn <b>82,8%</b>). "
         "Cơ chế <b>Elastic Gradient Accumulation</b> tự động nhân đôi số bước tích lũy gradient trước mỗi lần <code>optimizer.step()</code> để giữ bất biến <b>Global Batch Size = 128</b> và khôi phục độ chính xác <b>100,0%</b>."
     )
