@@ -1,4 +1,4 @@
-"""Phần 4 — Thực nghiệm Huấn luyện Phân tán 6 Tiến trình CPU (PyTorch Gloo) & Tích lũy Gradient Co giãn."""
+"""Trang 4 — Thực nghiệm Huấn luyện Phân tán 6 Tiến trình CPU (PyTorch Gloo) & Cải tiến 3 Elastic Gradient Accumulation."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -20,12 +19,17 @@ if str(DASH_DIR) not in sys.path:
 from ui_theme import (
     POLICY_COLORS,
     POLICY_DASHES,
+    render_big_stat,
+    render_formula_banner,
     render_header,
-    render_metrics,
     render_note,
     render_page_nav,
+    render_pill_label,
     render_plotly,
     render_section,
+    render_source,
+    render_styled_table,
+    render_takeaway,
     setup_page,
     style_plotly,
 )
@@ -44,23 +48,24 @@ conv = load_json("gloo_6cpu_convergence.json")
 elastic = load_json("gloo_elastic_accum.json")
 
 render_header(
-    "PHẦN 4 TRÌNH BÀY · KIỂM CHỨNG CƠ CHẾ TRÊN PYTORCH DISTRIBUTED (GLOO)",
-    "Thực nghiệm Chuyển Cấu hình trên 6 Tiến trình CPU và Tích lũy Gradient Co giãn",
-    "Kiểm tra tính đúng đắn toán học của việc ghép trọng số, đồng bộ đạo hàm thật và bảo toàn kích thước lô toàn cục (Global Batch Size) khi số nhánh song song thay đổi.",
+    "07 / KIỂM CHỨNG THỰC & CẢI TIẾN 3",
+    "Thực nghiệm 6 Tiến trình CPU (PyTorch Gloo) và Elastic Gradient Accumulation",
+    "Kiểm tra tính đúng đắn toán học của việc ghép trọng số, đồng bộ đạo hàm thật và bảo toàn kích thước lô toàn cục (Global Batch Size) khi số nhánh song song co giãn.",
 )
 
 if not conv or not elastic:
     st.warning("Chưa tìm thấy tệp dữ liệu thực nghiệm 6-CPU Gloo.")
 else:
-    render_section("4.1", "Vai trò kiểm chứng và Cải tiến 3 (Elastic Gradient Accumulation)")
-    render_note(
-        "<b>Nguồn: Kết quả JSON dựng sẵn (<code>gloo_6cpu_convergence.json</code> & <code>gloo_elastic_accum.json</code>) · Ranh giới phương pháp:</b> "
-        "Hai tầng mô phỏng Vĩ mô và Vi mô chỉ tính toán thời gian và sản lượng, không cập nhật trọng số mạng nơ-ron. "
-        "Do đó nhóm xây dựng nguyên mẫu 6 tiến trình PyTorch (backend <code>gloo</code> trên CPU) thực thi lan truyền xuôi/ngược và cập nhật trọng số thật trên "
-        "<b>mạng MLP 3 tầng</b> (<code>Stage0Net → Stage1Net → Stage2Net</code>, chia theo <i>P = 3</i> tầng × <i>D = 2</i> nhánh = 6 tiến trình CPU; "
-        "tập dữ liệu phân loại tổng hợp <b>512 mẫu, 32 đặc trưng, 4 lớp</b> trong <code>multi_cpu_prototype/dist_runtime.py</code>).<br>"
-        "<b>Cải tiến 3:</b> Khi cụm bị thu hồi làm số nhánh giảm từ <i>D = 2</i> xuống <i>D = 1</i>, nếu giữ nguyên số micro-batch mỗi nhánh thì <i>Global Batch Size</i> bị tụt một nửa (từ 128 xuống 64), làm lệch quỹ đạo tối ưu hóa (độ chính xác cuối của Parcae giảm còn <b>82,8%</b>). "
-        "Cơ chế <b>Elastic Gradient Accumulation</b> tự động nhân đôi số bước tích lũy gradient trước mỗi lần <code>optimizer.step()</code> để giữ bất biến <b>Global Batch Size = 128</b> và khôi phục độ chính xác <b>100,0%</b>."
+    render_section("07 / CẢI TIẾN 3 · ELASTIC GRADIENT ACCUMULATION", "Bảo toàn Global Batch Size = 128 khi co giãn số nhánh DP")
+    c_p1, c_p2 = st.columns(2)
+    with c_p1:
+        render_pill_label("MÔ HÌNH THỰC", "MLP 3 tầng (P=3 × D=2 = 6 CPU), 512 mẫu / 32 chiều / 4 lớp.", tone="blue")
+    with c_p2:
+        render_pill_label("NHÓM CẢI TIẾN", "Tự động tăng bước tích lũy gradient trước optimizer.step().", tone="green")
+
+    render_formula_banner(
+        "k<sub>accum</sub> = B<sub>target</sub> / (D<sub>alive</sub> · b<sub>local</sub>) &nbsp;&nbsp;⇒&nbsp;&nbsp; Global Batch Size = 128 (bất biến)",
+        "Khi nhánh DP giảm từ D = 2 → D = 1, k_accum tự động nhân đôi để giữ nguyên kích thước lô cập nhật trọng số",
     )
 
     el_run = elastic["runs"].get("Parcae-ElasticAccum", {})
@@ -68,51 +73,68 @@ else:
     od_run = elastic["runs"].get("On-Demand", {})
     l1_el = elastic["l1_loss_vs_ondemand"].get("Parcae-ElasticAccum", 0.0)
     l1_no = elastic["l1_loss_vs_ondemand"].get("Parcae-NoAccum", 0.0)
+    ckpt_rb = int(conv["runs"].get("Checkpoint-Restart", {}).get("migration_stats", {}).get("rollbacks", 0))
+    par_rb = int(conv["runs"].get("Parcae", {}).get("migration_stats", {}).get("rollbacks", 0))
 
-    render_metrics(
-        [
-            ("Global Batch (Có bù tích lũy)", str(el_run.get("unique_global_batches", [128])), "Bất biến 128 mẫu / bước qua mọi lần co giãn"),
-            ("Global Batch (Không bù)", str(no_run.get("unique_global_batches", [])), "Bị sụt xuống 64 mẫu khi mất nhánh"),
-            ("Độ lệch L1 Loss (ElasticAccum)", f"{l1_el:.5f}", f"Accuracy cuối: {el_run.get('final_accuracy_pct', 0.0):.1f}%"),
-            ("Độ lệch L1 Loss (NoAccum)", f"{l1_no:.5f}", f"On-Demand chuẩn: {od_run.get('final_accuracy_pct', 0.0):.1f}%"),
-        ]
+    cs1, cs2, cs3, cs4 = st.columns(4, gap="medium")
+    with cs1:
+        render_big_stat("128", "Global Batch (ElasticAccum)", f"NoAccum bị tụt xuống {no_run.get('unique_global_batches', [])}", green=True)
+    with cs2:
+        render_big_stat(f"{no_run.get('final_accuracy_pct', 0.0):.1f}% → {el_run.get('final_accuracy_pct', 0.0):.1f}%", "Độ chính xác cuối", f"On-Demand chuẩn: {od_run.get('final_accuracy_pct', 0.0):.1f}%", green=True)
+    with cs3:
+        render_big_stat(f"{l1_el:.5f}", "Độ lệch L1 Loss (Elastic)", f"NoAccum lệch tới {l1_no:.5f}")
+    with cs4:
+        render_big_stat(f"{ckpt_rb} → {par_rb}", "Số lần Rollback", "Checkpoint-Restart vs Parcae", green=True)
+
+    render_note(
+        "<b>Ranh giới phương pháp:</b> Hai tầng mô phỏng Vĩ mô và Vi mô chỉ tính toán thời gian và sản lượng, không cập nhật trọng số mạng nơ-ron. "
+        "Nguyên mẫu 6 tiến trình PyTorch (<code>backend='gloo'</code> trên CPU, <code>Stage0Net → Stage1Net → Stage2Net</code> trong <code>multi_cpu_prototype/dist_runtime.py</code>) "
+        "thực thi lan truyền xuôi/ngược và cập nhật trọng số thật trên dữ liệu phân loại tổng hợp."
     )
 
-    render_section("4.2", "Đối chiếu Parcae vs Checkpoint-Restart và tác động của Elastic Gradient Accumulation")
+    render_section("07 / KẾT QUẢ ĐỐI CHIẾU", "Parcae vs Checkpoint-Restart và Elastic Gradient Accumulation")
 
     st.markdown("**1. Đối chiếu cơ chế chịu lỗi thực tế trên 6 tiến trình CPU (`gloo_6cpu_convergence.json`)**")
     conv_rows = []
     for cname, cr in conv["runs"].items():
         ms = cr.get("migration_stats", {})
         conv_rows.append(
-            {
-                "Phương án": cname,
-                "Thời gian (s)": round(cr["elapsed_s"], 2),
-                "Thông lượng (mẫu/s)": round(cr["throughput_samples_per_s"], 1),
-                "Rollback": int(ms.get("rollbacks", 0)),
-                "P2P (MB)": round(float(ms.get("inter_mb", 0.0)), 3),
-                "Ckpt (MB)": round(float(ms.get("ckpt_mb", 0.0)), 3),
-                "Acc cuối (%)": round(cr["final_accuracy_pct"], 1),
-            }
+            [
+                f"<strong>{cname}</strong>",
+                f"{cr['elapsed_s']:.2f} s",
+                f"{cr['throughput_samples_per_s']:.1f}",
+                str(int(ms.get("rollbacks", 0))),
+                f"{float(ms.get('inter_mb', 0.0)):.3f} MB",
+                f"{float(ms.get('ckpt_mb', 0.0)):.3f} MB",
+                f"{cr['final_accuracy_pct']:.1f}%",
+            ]
         )
-    st.dataframe(pd.DataFrame(conv_rows), width="stretch", hide_index=True)
+    render_styled_table(
+        ["Phương án", "Thời gian", "Thông lượng (mẫu/s)", "Rollback", "P2P", "Checkpoint", "Acc cuối"],
+        conv_rows,
+        align=["left", "right", "right", "center", "right", "right", "right"],
+    )
 
-    st.markdown("**2. Kiểm chứng bất biến Global Batch Size = 128 với Elastic Gradient Accumulation (`gloo_elastic_accum.json`)**")
-    rows = []
+    st.markdown("**2. Kiểm chứng bất biến Global Batch Size = 128 (`gloo_elastic_accum.json`)**")
+    el_rows = []
     for name, r in elastic["runs"].items():
         l1 = 0.0 if name == "On-Demand" else elastic["l1_loss_vs_ondemand"].get(name, 0.0)
-        rows.append(
-            {
-                "Chế độ": name,
-                "Thời gian (s)": round(r["elapsed_s"], 2),
-                "Thông lượng (mẫu/s)": round(r["throughput_samples_per_s"], 1),
-                "Global Batch": str(r["unique_global_batches"]),
-                "Acc cuối (%)": round(r["final_accuracy_pct"], 1),
-                "Loss cuối": round(r["final_loss"], 4),
-                "L1 Loss vs OD": round(l1, 5),
-            }
+        el_rows.append(
+            [
+                f"<strong>{name}</strong>",
+                f"{r['elapsed_s']:.2f} s",
+                f"{r['throughput_samples_per_s']:.1f}",
+                str(r["unique_global_batches"]),
+                f"{r['final_accuracy_pct']:.1f}%",
+                f"{r['final_loss']:.4f}",
+                f"{l1:.5f}",
+            ]
         )
-    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+    render_styled_table(
+        ["Chế độ", "Thời gian", "Thông lượng (mẫu/s)", "Global Batch", "Acc cuối", "Loss cuối", "L1 Loss vs OD"],
+        el_rows,
+        align=["left", "right", "right", "center", "right", "right", "right"],
+    )
 
     c1, c2 = st.columns(2, gap="medium")
     with c1:
@@ -162,8 +184,14 @@ else:
         )
         render_plotly(fig_b)
 
+    render_takeaway(
+        "Elastic Gradient Accumulation giữ nguyên quỹ đạo hội tụ sát On-Demand (L1 Loss giảm từ 0,01927 xuống 0,00100) và khôi phục độ chính xác 100,0% khi co giãn số nhánh DP.",
+        tone="green",
+    )
+    render_source("results/raw/gloo_6cpu_convergence.json & results/raw/gloo_elastic_accum.json (multi_cpu_prototype/dist_runtime.py).")
+
 st.divider()
 render_page_nav(
     "pages/4_Verification_and_Audit.py",
-    label="Tiếp theo — Phần 5: Kiểm toán Độc lập 14 Tệp Kết quả, Giới hạn Nghiên cứu & Kết luận →",
+    label="Tiếp theo — Trang 5: Phản biện, Tổng hợp cải tiến, Kiểm toán 14 JSON, Kết luận & Câu hỏi dự phòng →",
 )

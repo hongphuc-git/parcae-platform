@@ -1,4 +1,4 @@
-"""Phần 2 — Mô phỏng Vĩ mô trên cụm 32 Spot GPU (Kịch bản xác suất, AWS 1h/6h/12h & ParcaeGuard)."""
+"""Trang 2 — Thực nghiệm Vĩ mô 32 Spot GPU (Xác suất, AWS 1h/6h, Sai số ARIMA & Cải tiến 1 ParcaeGuard)."""
 
 from __future__ import annotations
 
@@ -28,13 +28,19 @@ from simulator.probability_experiment import run_scenario
 from ui_theme import (
     POLICY_COLORS,
     POLICY_DASHES,
+    render_big_stat,
+    render_formula_banner,
     render_header,
     render_metrics,
     render_model_extraction_box,
     render_note,
     render_page_nav,
+    render_pill_label,
     render_plotly,
     render_section,
+    render_source,
+    render_styled_table,
+    render_takeaway,
     setup_page,
     style_plotly,
 )
@@ -56,31 +62,27 @@ mstress = load_json("macro_guard_stress.json")
 pred_eval = load_json("predictor_eval.json")
 
 render_header(
-    "PHẦN 2 TRÌNH BÀY · MÔ PHỎNG VĨ MÔ (CHU KỲ LẬP LỊCH 60 GIÂY)",
-    "Đánh giá Hiệu năng Dài hạn trên Cụm 32 Spot GPU và Cải tiến ParcaeGuard",
-    "Đối chiếu thông lượng hữu ích, chi phí USD và phân rã thời gian GPU trên dấu vết AWS p3.2xlarge thực tế (2.400 lượt 1 giờ, 300 lượt 6 giờ, 350 lượt 12 giờ) cùng công cụ thay số trực tiếp vào công thức.",
+    "05–07 / THỰC NGHIỆM VĨ MÔ & CẢI TIẾN 1",
+    "Đánh giá Hiệu năng Dài hạn trên Cụm 32 Spot GPU và ParcaeGuard",
+    "Đối chiếu thông lượng hữu ích, chi phí USD và phân rã thời gian GPU trên dấu vết AWS p3.2xlarge thực tế (2.400 lượt 1 giờ, 300 lượt 6 giờ, 350 lượt 12 giờ) cùng công cụ thay số trực tiếp.",
 )
 
 tab5, tab1, tab2, tab4, tab3 = st.tabs(
     [
-        "2.1 Xác suất & Công thức",
-        "2.2 AWS 1 giờ (2.400 lượt)",
-        "2.3 Ca chạy 6 giờ",
+        "2.1 Xác suất",
+        "2.2 AWS 1 giờ",
+        "2.3 AWS 6 giờ",
         "2.4 Sai số ARIMA",
-        "2.5 ParcaeGuard (12 giờ)",
+        "2.5 ParcaeGuard",
     ]
 )
 
 with tab5:
-    render_section("2.1", "Mô phỏng thu hồi ngẫu nhiên theo xác suất và kiểm chứng công thức từng phút")
-    render_note(
-        "<b>Chế độ: Chạy trực tiếp (Live Simulation) · Quy tắc sinh kịch bản công bằng:</b> Phút 1 khởi đầu đủ GPU. Từ phút 2 trở đi, mỗi GPU đang hoạt động bị thu hồi độc lập với xác suất <i>p_loss</i>, "
-        "và mỗi vị trí đã thiếu từ đầu phút được cấp bù với xác suất <i>p_return</i>. Bốn phương án chạy trên <b>cùng chuỗi sự kiện và cùng danh sách vị trí máy bị mất</b>."
-    )
-    st.latex(
-        r"N_t = N_{t-1} - K_t + A_t,\qquad "
-        r"Q_t = q(D_t, P_t)\,\max(0,\,60 - h_t),\qquad "
-        r"G = \frac{\sum_{t=1}^{M} Q_t}{60\,M}"
+    render_section("05 / KIỂM CHỨNG CÔNG THỨC", "Mô phỏng thu hồi ngẫu nhiên theo xác suất và thay số từng phút")
+    render_pill_label("LIVE SIMULATION", "Cả 4 phương án chạy trên cùng chuỗi sự kiện và cùng danh sách vị trí GPU bị mất.", tone="green")
+    render_formula_banner(
+        "N<sub>t</sub> = N<sub>t−1</sub> − K<sub>t</sub> + A<sub>t</sub> &nbsp;&nbsp;|&nbsp;&nbsp; Q<sub>t</sub> = q(D<sub>t</sub>, P<sub>t</sub>) · max(0, 60 − h<sub>t</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; G = ΣQ<sub>t</sub> / (60·M)",
+        "Phút 1 khởi đầu đủ GPU · Từ phút 2 trở đi mỗi GPU đang chạy bị thu hồi với xác suất p_loss, vị trí thiếu cấp lại với xác suất p_return",
     )
 
     model = st.selectbox(
@@ -163,12 +165,13 @@ with tab5:
                     y=timeline["gpus"],
                     mode="lines+markers",
                     name="Số GPU khả dụng",
-                    line=dict(width=2.2, color="#162e52"),
+                    line=dict(width=2.5, color="#164e96"),
                     fill="tozeroy",
-                    fillcolor="rgba(22, 46, 82, 0.08)",
+                    fillcolor="rgba(22, 78, 150, 0.08)",
                 )
             )
             max_gpus_y = max(int(timeline["gpus"].max()), int(result["parameters"]["capacity"]), 1) + 2
+            fig_gpu.update_layout(title="Biến động số lượng GPU khả dụng")
             style_plotly(
                 fig_gpu,
                 height=300,
@@ -200,7 +203,7 @@ with tab5:
                         ),
                     )
                 )
-            fig_out.update_layout(hovermode="x unified")
+            fig_out.update_layout(title=f"Sản lượng hoàn thành từng phút ({unit_item})", hovermode="x unified")
             style_plotly(
                 fig_out,
                 height=300,
@@ -212,25 +215,21 @@ with tab5:
             )
             render_plotly(fig_out)
 
-        res_table = pd.DataFrame(result["results"])[["policy", "goodput", "total_units", "cost_usd", "migrations", "rollbacks"]].rename(
-            columns={
-                "policy": "Phương án",
-                "goodput": f"Thông lượng ({result['unit']})",
-                "total_units": f"Tổng sản lượng ({unit_item})",
-                "cost_usd": "Chi phí (USD)",
-                "migrations": "Số lần tái cấu hình",
-                "rollbacks": "Số lần rollback",
-            }
-        )
-        st.dataframe(
-            res_table,
-            width="stretch",
-            hide_index=True,
-            column_config={
-                f"Thông lượng ({result['unit']})": st.column_config.NumberColumn(format="%.1f"),
-                f"Tổng sản lượng ({unit_item})": st.column_config.NumberColumn(format="%.0f"),
-                "Chi phí (USD)": st.column_config.NumberColumn(format="$%.4f"),
-            },
+        res_rows = [
+            [
+                f"<strong>{r['policy']}</strong>",
+                f"{r['goodput']:,.1f}",
+                f"{round(r['total_units']):,}",
+                f"${r['cost_usd']:.4f}",
+                str(r["migrations"]),
+                str(r["rollbacks"]),
+            ]
+            for r in result["results"]
+        ]
+        render_styled_table(
+            ["Phương án", f"Goodput ({result['unit']})", f"Tổng ({unit_item})", "Chi phí ($)", "Tái cấu hình", "Rollback"],
+            res_rows,
+            align=["left", "right", "right", "right", "center", "center"],
         )
         with st.expander("Xem chi tiết biến động và tập vị trí GPU bị thu hồi theo từng phút"):
             st.dataframe(timeline, width="stretch", hide_index=True)
@@ -241,20 +240,21 @@ with tab5:
             file_name="parcae_probability.json",
             mime="application/json",
         )
+    render_source("Chạy trực tiếp từ simulator/probability_experiment.py; kiểm tra bảo toàn GPU-seconds bằng simulator/validator.py.")
 
 with tab1:
-    render_section("2.2", "Đối chiếu trên 4 đoạn dấu vết AWS 1 giờ tiêu chuẩn (HA_SP, HA_DP, LA_DP, LA_SP)")
+    render_section("05 / THỰC NGHIỆM VĨ MÔ · 1 GIỜ", "Đối chiếu trên 4 đoạn dấu vết AWS 1 giờ tiêu chuẩn")
+    render_pill_label("JSON DỰNG SẴN", "2.400 lượt mô phỏng (5 mô hình × 4 đoạn dấu vết × 6 chính sách × 20 seed).", tone="blue")
     render_note(
-        "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/macro_1h_summary.json</code>).</b> Tổng hợp từ <b>2.400 lượt mô phỏng</b> (5 mô hình × 4 đoạn dấu vết × 6 chính sách × 20 seed). "
         "Các nhãn <code>HA/LA</code> tương ứng độ sẵn sàng cao/thấp; <code>SP/DP</code> tương ứng tần suất thu hồi thưa/dày. "
-        "Ngoài 4 phương án ở Phần 1, bảng bổ sung <b>On-Demand</b> (mốc trần cố định 32 GPU) và <b>Parcae-Ideal</b> (trần lý tưởng biết trước quỹ đạo GPU tương lai)."
+        "Bảng bổ sung <b>On-Demand</b> (mốc trần cố định 32 GPU, $3.06/h) và <b>Parcae-Ideal</b> (trần lý tưởng biết trước quỹ đạo tương lai)."
     )
     if not m1h:
         st.warning("Chưa tìm thấy tệp `macro_1h_summary.json`.")
     else:
         col1, col2 = st.columns(2)
         sel_model = col1.selectbox("Chọn mô hình", ALL_MODEL_KEYS, index=3, format_func=lambda k: build_model_spec(k).display_name)
-        sel_slice = col2.selectbox("Chọn đoạn dấu vết để phân rã GPU-hours", ["HA_SP", "HA_DP", "LA_DP", "LA_SP"])
+        sel_slice = col2.selectbox("Chọn đoạn dấu vết để phân rã GPU-hours & xem chi phí", ["HA_SP", "HA_DP", "LA_DP", "LA_SP"])
 
         m_spec = build_model_spec(sel_model)
         res_slice = m1h["results"][sel_model]
@@ -283,13 +283,32 @@ with tab1:
         style_plotly(fig, height=370, x_title="Đoạn dấu vết AWS (1 giờ)", y_title=f"Goodput ({m_spec.unit_label})", lock_positive_y=True)
         render_plotly(fig)
 
-        st.markdown(f"**Phân rã cơ cấu sử dụng GPU-hours (%) trên đoạn `{sel_slice}`**")
+        # Styled cost & goodput summary table for selected slice (content improvement #2)
+        st.markdown(f"**Bảng chi phí và hiệu suất trên đoạn `{sel_slice}` ({m_spec.display_name})**")
+        unit_m = "1M token" if m_spec.unit_label == "tok/s" else "1M ảnh"
+        sl_rows = [
+            [
+                f"<strong>{pol}</strong>",
+                f"{stats['mean_goodput']:,.1f} ± {stats['std_goodput']:,.1f}",
+                f"${stats['mean_cost_per_1m']:.4f}" if stats["mean_cost_per_1m"] is not None else "N/A",
+                f"{stats['eff_gpu_pct']:.1f}%",
+                f"{stats['mean_migrations']:.1f}",
+                f"{stats['mean_rollbacks']:.1f}",
+            ]
+            for pol, stats in res_slice[sel_slice].items()
+        ]
+        render_styled_table(
+            ["Phương án", f"Goodput TB ± Std ({m_spec.unit_label})", f"Chi phí / {unit_m}", "Eff. GPU (%)", "Tái cấu hình TB", "Rollback TB"],
+            sl_rows,
+            align=["left", "right", "right", "right", "center", "center"],
+        )
+
         b_rows = [{"Policy": pol, **stats["breakdown_pct"]} for pol, stats in res_slice[sel_slice].items()]
         df_b = pd.DataFrame(b_rows).melt(id_vars="Policy", var_name="Thành phần", value_name="Tỷ lệ (%)")
         comp_colors = {
-            "effective": "#059669",
+            "effective": "#1f7a2e",
             "redundant": "#e69f00",
-            "reconfig": "#2563eb",
+            "reconfig": "#164e96",
             "checkpoint": "#dc2626",
             "unutilized": "#cbd5e1",
         }
@@ -300,34 +319,52 @@ with tab1:
             color="Thành phần",
             barmode="stack",
             color_discrete_map=comp_colors,
+            title=f"Phân rã cơ cấu sử dụng GPU-hours (%) trên đoạn {sel_slice}",
         )
         style_plotly(fig_b, height=340, x_title="Phương án", y_title="Tỷ lệ GPU-hours (%)", lock_positive_y=True, y_upper=105)
         render_plotly(fig_b)
 
+        od_cost = res_slice[sel_slice]["On-Demand"]["mean_cost_per_1m"]
+        pp_cost = res_slice[sel_slice]["Parcae-Proactive"]["mean_cost_per_1m"]
+        if od_cost and pp_cost:
+            save_pct = 100.0 * (od_cost - pp_cost) / od_cost
+            render_takeaway(
+                f"Trên {m_spec.display_name} ({sel_slice}): Parcae-Proactive giảm chi phí mỗi {unit_m} khoảng {save_pct:.1f}% so với On-Demand (${pp_cost:.4f} vs ${od_cost:.4f}) và giữ 0 rollback.",
+                tone="green",
+            )
+    render_source("results/raw/macro_1h_summary.json (2.400 lượt chạy, validator_errors = 0).")
+
 with tab2:
-    render_section("2.3", "Khảo sát ca chạy liên tục 6 giờ (H6_CONT: phút 90–450) và giới hạn của bộ dự báo")
+    render_section("05 / THỰC NGHIỆM VĨ MÔ · 6 GIỜ", "Khảo sát ca chạy liên tục 6 giờ (H6_CONT: phút 90–450)")
+    render_pill_label("JSON DỰNG SẴN", "300 lượt mô phỏng liên tục trên chuỗi biến động thực tế 6 giờ.", tone="blue")
     if not m6h:
         st.warning("Chưa tìm thấy tệp `macro_6h_h6_cont.json`.")
     else:
-        render_note(
-            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/macro_6h_h6_cont.json</code>) · Phân tích trung thực dự báo ARIMA:</b> "
-            "Trên chuỗi 6 giờ thực tế <code>H6_CONT</code>, <b>Parcae-Proactive</b> vẫn vượt <b>Parcae-Reactive</b> "
-            "(GPT-2 1.5B: <b>36.322,0</b> vs <b>34.221,4 tok/s</b>, +6,1%; GPT-3 6.7B: <b>10.288,0</b> vs <b>7.977,5 tok/s</b>, +29,0%), "
-            "nhưng chi phí tái cấu hình tăng cao (<b>8,9%</b> vs <b>3,3%</b> GPU-hours trên GPT-2) và vẫn hụt <b>5,2%</b> so với <b>Parcae-Ideal</b> (38.295,6 tok/s) "
-            "do một số lần chuyển cấu hình đón đầu sai nhịp khi dấu vết đảo chiều đột ngột. Ở các chế độ biến động nhiễu mạnh hơn (Tab 2.5: <code>IID_30p</code>, <code>DIURNAL_WAVE</code>), "
-            "Parcae-Proactive tụt xuống thấp hơn Parcae-Reactive <b>5,4%–5,9%</b> — đây là động lực thiết kế <b>ParcaeGuard</b>.",
-            caution=True,
-        )
+        g2_pro = m6h["results"]["gpt-1.5b"]["Parcae-Proactive"]["mean_goodput"]
+        g2_rea = m6h["results"]["gpt-1.5b"]["Parcae-Reactive"]["mean_goodput"]
+        g2_idl = m6h["results"]["gpt-1.5b"]["Parcae-Ideal"]["mean_goodput"]
+        g3_pro = m6h["results"]["gpt-6.7b"]["Parcae-Proactive"]["mean_goodput"]
+        g3_rea = m6h["results"]["gpt-6.7b"]["Parcae-Reactive"]["mean_goodput"]
+
+        cs1, cs2, cs3 = st.columns(3, gap="medium")
+        with cs1:
+            render_big_stat(f"+{100.0 * (g2_pro - g2_rea) / g2_rea:.1f}%", "GPT-2 (1.5B): Proactive vs Reactive", f"{g2_pro:,.1f} vs {g2_rea:,.1f} tok/s", green=True)
+        with cs2:
+            render_big_stat(f"+{100.0 * (g3_pro - g3_rea) / g3_rea:.1f}%", "GPT-3 (6.7B): Proactive vs Reactive", f"{g3_pro:,.1f} vs {g3_rea:,.1f} tok/s", green=True)
+        with cs3:
+            render_big_stat(f"−{100.0 * (g2_idl - g2_pro) / g2_idl:.1f}%", "GPT-2 (1.5B): Hụt vs Ideal", f"{g2_pro:,.1f} vs {g2_idl:,.1f} tok/s")
+
         fig_tr = go.Figure()
         fig_tr.add_trace(
             go.Scatter(
                 y=m6h["trace_gpu_series"],
                 fill="tozeroy",
-                fillcolor="rgba(22, 46, 82, 0.08)",
+                fillcolor="rgba(22, 78, 150, 0.10)",
                 name="Số Spot GPU khả dụng",
-                line=dict(color="#162e52", width=2),
+                line=dict(color="#164e96", width=2.2),
             )
         )
+        fig_tr.update_layout(title="Biến động số Spot GPU khả dụng trong ca chạy 6 giờ (H6_CONT)")
         style_plotly(fig_tr, height=240, x_title="Phút (trong đoạn 6 giờ)", y_title="Số GPU", lock_positive_y=True, y_upper=35)
         render_plotly(fig_tr)
 
@@ -347,36 +384,117 @@ with tab2:
                     )
                 )
             fig_c.update_layout(title="GPT-2 (1.5B) — Sản lượng tích lũy theo thời gian (Tỷ token)", hovermode="x unified")
-            style_plotly(fig_c, height=340, x_title="Phút", y_title="Tỷ token tích lũy", lock_positive_y=True)
+            style_plotly(fig_c, height=345, x_title="Phút", y_title="Tỷ token tích lũy", lock_positive_y=True)
             render_plotly(fig_c)
 
         rows_6 = [
-            {
-                "Mô hình": build_model_spec(m_key).display_name,
-                "Phương án": pol,
-                "Thông lượng TB": round(st_d["mean_goodput"], 1),
-                "Chi phí / 1M đơn vị ($)": round(st_d["mean_cost_per_1m"], 4) if st_d["mean_cost_per_1m"] else None,
-                "Hiệu suất GPU (%)": round(st_d["eff_gpu_pct"], 1),
-            }
+            [
+                build_model_spec(m_key).display_name,
+                f"<strong>{pol}</strong>",
+                f"{st_d['mean_goodput']:,.1f}",
+                f"${st_d['mean_cost_per_1m']:.4f}" if st_d["mean_cost_per_1m"] else "N/A",
+                f"{st_d['eff_gpu_pct']:.1f}%",
+            ]
             for m_key, pol_map in m6h["results"].items()
             for pol, st_d in pol_map.items()
         ]
-        st.dataframe(pd.DataFrame(rows_6), width="stretch", hide_index=True)
+        render_styled_table(
+            ["Mô hình", "Phương án", "Thông lượng TB", "Chi phí / 1M đơn vị", "Hiệu suất GPU (%)"],
+            rows_6,
+            align=["left", "left", "right", "right", "right"],
+        )
+
+        render_takeaway(
+            "Trên dấu vết 6 giờ H6_CONT, Parcae-Proactive vẫn vượt Parcae-Reactive nhưng chi phí tái cấu hình tăng cao (8,9% vs 3,3% GPU-hours trên GPT-2) do chuyển cấu hình đón đầu sai nhịp khi dấu vết đảo chiều đột ngột.",
+            tone="amber",
+        )
+    render_source("results/raw/macro_6h_h6_cont.json (300 lượt chạy, validator_errors = 0).")
+
+with tab4:
+    render_section("06 / SAI SỐ DỰ BÁO", "Đánh giá sai số dự báo L1 của ARIMA(1,1,0) trên chuỗi 12 giờ AWS")
+    render_pill_label("JSON DỰNG SẴN", "Đối chiếu sai số L1 trên toàn bộ chuỗi 708 phút AWS p3trace.", tone="blue")
+    if not pred_eval:
+        st.warning("Chưa tìm thấy tệp `predictor_eval.json`.")
+    else:
+        l1_map = pred_eval["l1_errors"]
+        l1_rows = [
+            [
+                f"<strong>{pred_name}</strong>",
+                f"{int(h)} phút",
+                f"{vals['mean_l1']:.3f} GPU",
+                f"{vals['std_l1']:.3f} GPU",
+            ]
+            for pred_name, hmap in l1_map.items()
+            for h, vals in hmap.items()
+        ]
+        render_styled_table(
+            ["Phương pháp dự báo", "Tầm nhìn I", "Sai số tuyệt đối TB L1", "Độ lệch chuẩn L1"],
+            l1_rows,
+            align=["left", "center", "right", "right"],
+        )
+
+        fig_p = go.Figure()
+        fig_p.add_trace(
+            go.Scatter(
+                y=pred_eval["trace_12h_real"],
+                name="Số GPU thực tế (AWS p3trace)",
+                line=dict(color="#164e96", width=2.3),
+            )
+        )
+        fig_p.add_trace(
+            go.Scatter(
+                y=pred_eval["trace_12h_arima_h12_i4"],
+                name="Dự báo cuốn chiếu ARIMA(1,1,0)",
+                line=dict(color="#e69f00", width=2.1, dash="dash"),
+            )
+        )
+        fig_p.update_layout(title="Quỹ đạo số lượng GPU khả dụng thực tế và đường dự báo ARIMA(1,1,0)", hovermode="x unified")
+        style_plotly(fig_p, height=350, x_title="Phút", y_title="Số GPU khả dụng", lock_positive_y=True, y_upper=35)
+        render_plotly(fig_p)
+
+        # Honest L1 takeaway (content improvement #1)
+        ca = l1_map.get("CurrentAvailable", {})
+        ar = l1_map.get("ARIMA", {})
+        if ca and ar:
+            render_takeaway(
+                f"Phân tích trung thực: Trên toàn chuỗi 708 phút, đường cơ sở giữ nguyên hiện trạng CurrentAvailable có L1 thấp hơn nhẹ so với ARIMA(1,1,0) "
+                f"(I = 2 / 6 / 12 phút: {ca['2']['mean_l1']:.3f} / {ca['6']['mean_l1']:.3f} / {ca['12']['mean_l1']:.3f} vs "
+                f"{ar['2']['mean_l1']:.3f} / {ar['6']['mean_l1']:.3f} / {ar['12']['mean_l1']:.3f} GPU). "
+                f"Chính vì không phải lúc nào ARIMA cũng thắng persistence, nhóm đề xuất cổng ParcaeGuard ở mục 2.5 để so sánh trực tuyến hai bộ dự báo này.",
+                tone="amber",
+            )
+    render_source("results/raw/predictor_eval.json (684 mẫu trượt nhân quả trên AWS p3trace 708 phút).")
 
 with tab3:
-    render_section("2.5", "Cải tiến 1 — ParcaeGuard: Cổng kiểm soát kỹ năng dự báo nhân quả (EWMA + Hysteresis)")
+    render_section("07 / CẢI TIẾN 1 · PARCAEGUARD", "Cổng kiểm soát kỹ năng dự báo nhân quả (EWMA + Hysteresis)")
+    render_pill_label("NHÓM CẢI TIẾN", "So sánh trực tuyến sai số EWMA giữa ARIMA và persistence theo thời gian thực.", tone="green")
     if not m12h or not mstress:
         st.warning("Chưa tìm thấy dữ liệu đánh giá ParcaeGuard.")
     else:
+        g3_12_guard = m12h["results"]["gpt-6.7b"]["ParcaeGuard"]["mean_goodput"]
+        g3_12_pro = m12h["results"]["gpt-6.7b"]["Parcae-Proactive"]["mean_goodput"]
+        g3_rc_pro = m12h["results"]["gpt-6.7b"]["Parcae-Proactive"]["breakdown_pct"]["reconfig"]
+        g3_rc_guard = m12h["results"]["gpt-6.7b"]["ParcaeGuard"]["breakdown_pct"]["reconfig"]
+        di_guard = mstress["results"]["DIURNAL_WAVE"]["ParcaeGuard"]["mean_goodput"]
+        di_pro = mstress["results"]["DIURNAL_WAVE"]["Parcae-Proactive"]["mean_goodput"]
+
+        cs1, cs2, cs3 = st.columns(3, gap="medium")
+        with cs1:
+            render_big_stat(f"+{100.0 * (g3_12_guard - g3_12_pro) / g3_12_pro:.1f}%", "GPT-3 (6.7B) 12 giờ", f"{g3_12_guard:,.1f} vs {g3_12_pro:,.1f} tok/s", green=True)
+        with cs2:
+            render_big_stat(f"{g3_rc_pro:.1f}% → {g3_rc_guard:.1f}%", "Thời gian tái cấu hình GPT-3", "Cắt giảm chuyển đổi sai nhịp", green=True)
+        with cs3:
+            render_big_stat(f"+{100.0 * (di_guard - di_pro) / di_pro:.1f}%", "Sóng chu kỳ DIURNAL_WAVE", f"{di_guard:,.0f} vs {di_pro:,.0f} tok/s", green=True)
+
         render_note(
-            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>macro_guard_stress.json</code> & <code>macro_12h_guard.json</code>) · Nguyên lý ParcaeGuard:</b> "
-            "So sánh trực tuyến sai số trung bình trượt mũ (EWMA) của ARIMA với phép dự báo giữ nguyên hiện trạng (persistence). "
-            "Khi chỉ số kỹ năng dự báo suy giảm dưới ngưỡng trễ (<i>hysteresis</i>), cổng tự động chặn các quyết định tái cấu hình chủ động mạo hiểm và quay về chế độ phản ứng an toàn.<br>"
-            "• <b>Điểm mạnh ghi nhận:</b> Trên các chế độ biến động gắt <code>IID_30p</code> (<b>28.972</b> vs 28.348 tok/s), <code>DIURNAL_WAVE</code> (<b>28.027</b> vs 26.967 tok/s, +3,9%) "
-            "và trên <b>GPT-3 (6.7B) 12 giờ</b> (<b>7.630,9</b> vs 7.021,1 tok/s, <b>+8,7%</b>; giảm thời gian <i>reconfig</i> từ 24,4% xuống 5,1%), ParcaeGuard cải thiện rõ rệt so với Parcae-Proactive.<br>"
-            "• <b>Đánh đổi trung thực:</b> Trên các kịch bản mà ARIMA dự báo khá tốt như <b>GPT-2 (1.5B) 12 giờ</b> (29.018,8 vs 32.556,5 tok/s) hay <code>MARKOV_BURST</code> (28.706,7 vs 30.088,3 tok/s), "
-            "ngưỡng trễ bảo thủ của cổng làm giảm số lần mở rộng sớm và tăng tỷ lệ GPU chưa dùng (<i>unutilized</i> = 29,2%)."
+            "<b>Nguyên lý hoạt động:</b> Khi chỉ số kỹ năng dự báo của ARIMA so với persistence suy giảm dưới ngưỡng trễ (<i>hysteresis</i>), cổng tự động chặn chuyển cấu hình chủ động mạo hiểm và quay về chế độ phản ứng.<br>"
+            "<b>Đánh đổi trung thực:</b> Trên kịch bản ARIMA dự báo tốt như <b>GPT-2 (1.5B) 12 giờ</b> "
+            f"({m12h['results']['gpt-1.5b']['ParcaeGuard']['mean_goodput']:,.1f} vs {m12h['results']['gpt-1.5b']['Parcae-Proactive']['mean_goodput']:,.1f} tok/s) "
+            f"hay <code>MARKOV_BURST</code> ({mstress['results']['MARKOV_BURST']['ParcaeGuard']['mean_goodput']:,.1f} vs {mstress['results']['MARKOV_BURST']['Parcae-Proactive']['mean_goodput']:,.1f} tok/s), "
+            f"ngưỡng trễ bảo thủ làm tăng tỷ lệ GPU chưa dùng (<i>unutilized</i> = {m12h['results']['gpt-1.5b']['ParcaeGuard']['breakdown_pct']['unutilized']:.1f}%).",
+            caution=True,
         )
+
         s_rows = [
             {"Chế độ biến động": reg, "Phương án": pol, "Goodput (tok/s)": st_d["mean_goodput"]}
             for reg, pmap in mstress["results"].items()
@@ -396,54 +514,26 @@ with tab3:
 
         st.markdown("**Tổng hợp thông lượng trên toàn bộ dấu vết AWS 12 giờ (708 phút)**")
         r12 = [
-            {"Mô hình": build_model_spec(m_key).display_name, "Phương án": pol, "Thông lượng TB": round(st_d["mean_goodput"], 1)}
+            [
+                build_model_spec(m_key).display_name,
+                f"<strong>{pol}</strong>",
+                f"{st_d['mean_goodput']:,.1f}",
+                f"{st_d['eff_gpu_pct']:.1f}%",
+                f"{st_d['breakdown_pct']['reconfig']:.1f}%",
+            ]
             for m_key, pmap in m12h["results"].items()
             for pol, st_d in pmap.items()
         ]
-        st.dataframe(pd.DataFrame(r12), width="stretch", hide_index=True)
-
-with tab4:
-    render_section("2.4", "Đánh giá sai số dự báo L1 của ARIMA(1,1,0) trên chuỗi 12 giờ AWS")
-    if not pred_eval:
-        st.warning("Chưa tìm thấy tệp `predictor_eval.json`.")
-    else:
-        l1_rows = [
-            {
-                "Phương pháp dự báo": pred_name,
-                "Tầm nhìn dự báo I (phút)": int(h),
-                "Sai số tuyệt đối TB L1 (GPU)": round(vals["mean_l1"], 3),
-                "Độ lệch chuẩn L1 (GPU)": round(vals["std_l1"], 3),
-            }
-            for pred_name, hmap in pred_eval["l1_errors"].items()
-            for h, vals in hmap.items()
-        ]
-        render_note(
-            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/predictor_eval.json</code>).</b> "
-            "Đánh giá sai số dự báo tuyệt đối trung bình (L1) của ARIMA(1,1,0) so với các đường cơ sở trên toàn bộ chuỗi 708 phút AWS p3trace."
+        render_styled_table(
+            ["Mô hình", "Phương án", "Thông lượng TB", "Eff. GPU (%)", "Reconfig (%)"],
+            r12,
+            align=["left", "left", "right", "right", "right"],
         )
-        st.dataframe(pd.DataFrame(l1_rows), width="stretch", hide_index=True)
-
-        fig_p = go.Figure()
-        fig_p.add_trace(
-            go.Scatter(
-                y=pred_eval["trace_12h_real"],
-                name="Số GPU thực tế (AWS p3trace)",
-                line=dict(color="#162e52", width=2),
-            )
-        )
-        fig_p.add_trace(
-            go.Scatter(
-                y=pred_eval["trace_12h_arima_h12_i4"],
-                name="Dự báo cuốn chiếu ARIMA(1,1,0)",
-                line=dict(color="#b45309", width=1.9, dash="dash"),
-            )
-        )
-        fig_p.update_layout(title="Quỹ đạo số lượng GPU khả dụng thực tế và đường dự báo ARIMA(1,1,0)", hovermode="x unified")
-        style_plotly(fig_p, height=350, x_title="Phút", y_title="Số GPU khả dụng", lock_positive_y=True, y_upper=35)
-        render_plotly(fig_p)
+        render_takeaway("ParcaeGuard phát huy rõ nhất khi mô hình lớn chịu chi phí tái cấu hình nặng (GPT-3) hoặc chuỗi biến động nhiễu cao (IID_30p, DIURNAL_WAVE).", tone="green")
+    render_source("results/raw/macro_guard_stress.json & results/raw/macro_12h_guard.json (350 lượt 12h + stress 15 seeds).")
 
 st.divider()
 render_page_nav(
     "pages/2_Micro_SimPy_DES.py",
-    label="Tiếp theo — Phần 3: Mô phỏng Vi mô bằng SimPy (Lịch 1F1B, Ngắt giữa bước & Mạng phân cấp NVLink) →",
+    label="Tiếp theo — Trang 3: Thực nghiệm Vi mô SimPy DES (1F1B, Gantt 120s & Cải tiến 2 Mạng 2 tầng NVLink) →",
 )

@@ -1,4 +1,4 @@
-"""Phần 3 — Mô phỏng Vi mô Sự kiện Rời rạc (SimPy 4.1.2: Lịch 1F1B, Ring-AllReduce & Ngắt giữa bước)."""
+"""Trang 3 — Mô phỏng Vi mô Sự kiện Rời rạc (SimPy 4.1.2: Lịch 1F1B, Kiểm chứng giải tích, Gantt 120s & Mạng 2 tầng NVLink)."""
 
 from __future__ import annotations
 
@@ -22,12 +22,18 @@ from parallel_des.engine import simulate_single_step_1f1b
 from parallel_des.topology import FLAT_10G_TOPOLOGY, HIERARCHICAL_NVLINK_TOPOLOGY
 from parallel_des.workload import WORKLOAD_SPECS
 from ui_theme import (
+    render_big_stat,
+    render_formula_banner,
     render_header,
     render_metrics,
     render_note,
     render_page_nav,
+    render_pill_label,
     render_plotly,
     render_section,
+    render_source,
+    render_styled_table,
+    render_takeaway,
     setup_page,
     style_plotly,
 )
@@ -47,17 +53,17 @@ exp2 = load_json("des_gantt_120s.json")
 hier = load_json("des_hierarchical_topology.json")
 
 STATE_COLORS = {
-    "FWD": "#2563eb",
-    "BWD": "#0d9488",
-    "BUBBLE": "rgba(148, 163, 184, 0.22)",
-    "ALLREDUCE": "#f59e0b",
-    "BWD_REDUNDANT": "#ec4899",
-    "MIG_INTRA": "#10b981",
+    "FWD": "#164e96",
+    "BWD": "#2f7d24",
+    "BUBBLE": "rgba(148, 163, 184, 0.24)",
+    "ALLREDUCE": "#e69f00",
+    "BWD_REDUNDANT": "#db2777",
+    "MIG_INTRA": "#059669",
     "MIG_INTER": "#0ea5e9",
-    "CKPT_SAVE_LOAD": "#8b5cf6",
-    "ROLLBACK_WASTED": "#ef4444",
+    "CKPT_SAVE_LOAD": "#9333ea",
+    "ROLLBACK_WASTED": "#dc2626",
     "IDLE_UNUTIL": "rgba(148, 163, 184, 0.20)",
-    "COMPUTE": "#2563eb",
+    "COMPUTE": "#164e96",
 }
 
 STATE_LABELS = {
@@ -75,9 +81,9 @@ STATE_LABELS = {
 }
 
 render_header(
-    "PHẦN 3 TRÌNH BÀY · MÔ PHỎNG VI MÔ BẰNG SIMPY 4.1.2 (THANG THỜI GIAN DƯỚI GIÂY)",
-    "Giải phẫu Một Bước Huấn luyện 1F1B, Tổn thất Ngắt Giữa Bước và Mạng Phân cấp 2 Tầng",
-    "Làm rõ những hiện tượng mức Vĩ mô (trung bình 60 giây) không nhìn thấy: khoảng trống pipeline (bubble), trễ truyền kích hoạt P2P, nghẽn đồng bộ Ring-AllReduce và phần tính toán bị hủy khi thu hồi xảy ra giữa bước.",
+    "05–07 / THỰC NGHIỆM VI MÔ & CẢI TIẾN 2",
+    "Giải phẫu 1F1B, Ngắt Giữa Bước và Mạng Phân cấp 2 Tầng NVLink",
+    "Làm rõ những hiện tượng mức Vĩ mô (trung bình 60 giây) không nhìn thấy: khoảng trống pipeline (bubble), trễ truyền kích hoạt P2P, nghẽn đồng bộ Ring-AllReduce và tổn thất ngắt giữa bước.",
 )
 
 t0, t2, t1, t3 = st.tabs(
@@ -90,11 +96,11 @@ t0, t2, t1, t3 = st.tabs(
 )
 
 with t0:
-    render_section("3.1", "Chạy trực tiếp bộ giải SimPy cho một bước huấn luyện 1F1B + Ring-AllReduce")
+    render_section("05 / MÔ PHỎNG VI MÔ · LIVE DES", "Chạy trực tiếp bộ giải SimPy cho một bước 1F1B + Ring-AllReduce")
+    render_pill_label("LIVE SIMPY 4.1.2", "Dữ liệu truyền xuôi từ Tầng 1 xuống Tầng P, ngược lại ở pha Backward.", tone="green")
     render_note(
-        "<b>Chế độ: Chạy trực tiếp bộ giải SimPy (Live DES).</b> Dữ liệu đi từ <b>Tầng 1</b> (trên cùng) xuống <b>Tầng P</b> ở pha Forward, rồi truyền ngược gradient từ <b>Tầng P</b> về <b>Tầng 1</b> ở pha Backward trước khi đồng bộ <b>Ring-AllReduce</b>. "
-        "Kéo chọn <b>(D, P)</b> để thấy rõ sự đánh đổi giữa khoảng chờ <i>Bubble</i> và thời gian đồng bộ gradient.<br>"
-        "<span style='opacity:0.82'><i>Giả định mô hình vi mô:</i> Bộ giải SimPy dùng một điểm neo hiệu chuẩn (<code>65.536 token/bước</code>, chia đều lớp qua <i>P</i> tầng, <i>t_bwd = 2 · t_fwd</i>) và mô phỏng đối xứng Nhánh 1 rồi nhân bản cho <i>D</i> nhánh (nên cỡ lô chuẩn hóa khác với bảng đo V100 của Phần 1–2).</span>"
+        "<i>Giả định mô hình vi mô:</i> Bộ giải SimPy dùng một điểm neo hiệu chuẩn (<code>65.536 token/bước</code>, chia đều lớp qua <i>P</i> tầng, <i>t_bwd = 2 · t_fwd</i>) "
+        "và mô phỏng đối xứng Nhánh 1 rồi nhân bản cho <i>D</i> nhánh."
     )
     c1, c2, c3, c4 = st.columns(4)
     live_mk = c1.selectbox(
@@ -127,7 +133,6 @@ with t0:
         ]
     )
 
-    # Number each FWD / BWD micro-batch per stage for informative hover tooltips
     b0_events = [ev for ev in step_res.events if ev.gpu_id < live_p]
     fwd_cnt = {g: 0 for g in range(live_p)}
     bwd_cnt = {g: 0 for g in range(live_p)}
@@ -184,7 +189,6 @@ with t0:
                     ),
                 )
             )
-    # barmode="overlay" ensures exact [base, base + dur] placement without stacking distortion
     fig_live.update_layout(
         barmode="overlay",
         title=f"Giản đồ lịch 1F1B trên Nhánh 1 — {spec.display_name} (D = {live_d}, P = {live_p}, M = {step_res.num_micro_batches} micro-batches)",
@@ -198,17 +202,55 @@ with t0:
         y_title="Tầng Pipeline (trên xuống dưới)",
     )
     render_plotly(fig_live)
+    render_takeaway("Tăng P làm giảm băng thông AllReduce (ít nhánh DP) nhưng tăng Bubble ở đầu/cuối bước — chọn (D, P) luôn là bài toán đánh đổi hai chiều.")
+    render_source("Chạy trực tiếp từ parallel_des/engine.py (SimPy 4.1.2).")
+
+with t2:
+    render_section("05 / KIỂM CHỨNG BỘ GIẢI VI MÔ", "Đối chiếu SimPy DES với công thức đường tới hạn giải tích")
+    render_pill_label("JSON DỰNG SẴN", "9 cấu hình BERT-Large và GPT-2 (1.5B) khi tắt độ trễ P2P.", tone="blue")
+    if not exp1:
+        st.warning("Chưa tìm thấy tệp `des_bubble_scaling.json`.")
+    else:
+        render_formula_banner(
+            "T<sub>step, no-P2P</sub>  =  (M + P − 1) · (t<sub>fwd</sub> + t<sub>bwd</sub>)  +  T<sub>AllReduce</sub>",
+            "Khi bỏ qua độ trễ truyền kích hoạt P2P, thời gian 1 bước 1F1B phải trùng khớp công thức đóng tới sai số máy IEEE-754",
+        )
+        max_rel = max(r["rel_err"] for r in exp1["rows"])
+        cs1, cs2 = st.columns([1.0, 2.0], gap="medium")
+        with cs1:
+            render_big_stat(f"{max_rel:.2e}", "Sai số tương đối lớn nhất", "Ngưỡng cho phép: < 10⁻⁹", green=True)
+        with cs2:
+            render_note(
+                "<b>Mục đích kiểm chứng:</b> Đảm bảo bộ lập lịch sự kiện rời rạc SimPy mô phỏng chính xác 100% cơ chế phụ thuộc giữa các micro-batch trong pha <i>Warmup → 1F1B → Cooldown</i> trước khi dùng để chèn sự cố thu hồi giữa bước (Tab 3.3) và mở rộng mạng 2 tầng (Tab 3.4)."
+            )
+
+        b_rows = [
+            [
+                f"<strong>{r['model']}</strong>",
+                f"({r['dp']}, {r['pp']})",
+                str(r["micro_batches"]),
+                f"{r['des_no_p2p_s']:.6f} s",
+                f"{r['analytical_no_p2p_s']:.6f} s",
+                f"{r['rel_err']:.2e}",
+                f"{r['bubble_pct']:.1f}%",
+                f"{r['allreduce_pct']:.1f}%",
+            ]
+            for r in exp1["rows"]
+        ]
+        render_styled_table(
+            ["Mô hình", "(D, P)", "M", "SimPy (no-P2P)", "Công thức đóng", "Sai số tương đối", "Bubble (%)", "AllReduce (%)"],
+            b_rows,
+            align=["left", "center", "center", "right", "right", "right", "right", "right"],
+        )
+        render_takeaway(f"Cả 9/9 cấu hình khớp công thức giải tích với sai số lớn nhất {max_rel:.2e} (< 3 × 10⁻¹⁵).", tone="green")
+    render_source("results/raw/des_bubble_scaling.json (validator_errors = 0).")
 
 with t1:
-    render_section("3.3", "Biểu đồ Gantt 120 giây khi xảy ra ngắt thu hồi ngay giữa bước (BERT-Large, 8 GPU)")
+    render_section("05 / MÔ PHỎNG SỰ CỐ GIỮA BƯỚC", "Biểu đồ Gantt 120 giây (BERT-Large, 8 GPU)")
+    render_pill_label("JSON DỰNG SẴN", "Cắt ngang bước bằng simpy.Interrupt: −2 GPU tại t = 42s và −1 GPU tại t = 86s.", tone="blue")
     if not exp2:
         st.warning("Chưa tìm thấy tệp `des_gantt_120s.json`.")
     else:
-        render_note(
-            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/des_gantt_120s.json</code>) · Kịch bản sự cố có kiểm soát:</b> "
-            "Cụm 8 GPU đang chạy bị thu hồi <b>2 GPU tại t = 42s</b> và mất tiếp <b>1 GPU tại t = 86s</b> "
-            "(dùng <code>simpy.Interrupt</code> cắt ngang bước đang chạy để đo chính xác thời gian đổ bỏ do rollback và thời gian chuyển cấu hình)."
-        )
         pol = st.selectbox("Chọn phương án để đối chiếu giản đồ Gantt 8 GPU", list(exp2["policies"].keys()), index=2)
         p_info = exp2["policies"][pol]
 
@@ -280,13 +322,13 @@ with t1:
                 x=42.0, y=1.0, yref="paper", yanchor="bottom", xanchor="center",
                 text="t = 42s (-2 GPU)", showarrow=False,
                 font=dict(size=11, color="#b91c1c"),
-                bgcolor="rgba(254, 242, 242, 0.92)", bordercolor="#fca5a5", borderwidth=1, borderpad=3,
+                bgcolor="rgba(254, 242, 242, 0.94)", bordercolor="#fca5a5", borderwidth=1, borderpad=3,
             )
             fig.add_annotation(
                 x=86.0, y=1.0, yref="paper", yanchor="bottom", xanchor="center",
                 text="t = 86s (-1 GPU)", showarrow=False,
                 font=dict(size=11, color="#b91c1c"),
-                bgcolor="rgba(254, 242, 242, 0.92)", bordercolor="#fca5a5", borderwidth=1, borderpad=3,
+                bgcolor="rgba(254, 242, 242, 0.94)", bordercolor="#fca5a5", borderwidth=1, borderpad=3,
             )
             fig.update_layout(
                 barmode="overlay",
@@ -300,33 +342,21 @@ with t1:
                 st.caption(
                     f"Để biểu đồ 120 giây dễ đọc ({len(ev_df):,} sự kiện vi mô), các khối FWD/BWD/Bubble liền kề được gộp trực quan thành 'Khối bước thực thi (FWD + BWD + Bubble)'; các chỉ số KPI phía trên được tính từ toàn bộ sự kiện gốc chưa gộp."
                 )
-
-with t2:
-    render_section("3.2", "Kiểm chứng bộ giải SimPy đối chiếu với công thức đường tới hạn giải tích")
-    if not exp1:
-        st.warning("Chưa tìm thấy tệp `des_bubble_scaling.json`.")
-    else:
-        st.latex(r"T_{\mathrm{step,\,no\text{-}P2P}} = (M + P - 1)\,(t_{\mathrm{fwd}} + t_{\mathrm{bwd}}) + T_{\mathrm{AllReduce}}")
-        render_note(
-            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/des_bubble_scaling.json</code>).</b> "
-            "Trên toàn bộ 9 cấu hình kiểm thử của BERT-Large và GPT-2 (1.5B), khi đặt độ trễ P2P bằng 0, sai số tương đối giữa thời gian bước của SimPy và công thức đóng ở trên đều nhỏ hơn <b>3 × 10⁻¹⁵</b> (lớn nhất 2,42 × 10⁻¹⁵ ở GPT-2 (1, 32) — ngưỡng sai số dấu phẩy động IEEE-754)."
-        )
-        st.dataframe(pd.DataFrame(exp1["rows"]), width="stretch", hide_index=True)
+        render_takeaway("So sánh trực tiếp qua ô chọn phương án phía trên: Parcae giữ được bước đã hoàn tất trước khi ngắt và tránh thời gian lưu/nạp checkpoint dài của Varuna.", tone="green")
+    render_source("results/raw/des_gantt_120s.json (tổng tỷ lệ phân rã thời gian mỗi phương án bằng đúng 100%).")
 
 with t3:
-    render_section("3.4", "Cải tiến 2 — Mô hình hóa mạng phân cấp 2 tầng (NVLink 100 Gb/s nội bộ + Ethernet 10 Gb/s liên nút)")
+    render_section("07 / CẢI TIẾN 2 · MẠNG PHÂN CẤP 2 TẦNG", "NVLink 100 Gb/s nội bộ + Ethernet 10 Gb/s liên nút")
+    c_p1, c_p2 = st.columns(2)
+    with c_p1:
+        render_pill_label("BÀI GỐC", "Mạng phẳng đồng nhất 10 Gb/s (AWS p3.2xlarge 1 GPU/VM).", tone="blue")
+    with c_p2:
+        render_pill_label("NHÓM CẢI TIẾN", "Cụm 4 GPU/nút nối NVLink 100 Gb/s + Ethernet 10 Gb/s liên nút.", tone="green")
+
     if not hier:
         st.warning("Chưa tìm thấy tệp `des_hierarchical_topology.json`.")
     else:
-        render_note(
-            "<b>Nguồn: Kết quả JSON dựng sẵn (<code>results/raw/des_hierarchical_topology.json</code>) · Kịch bản mở rộng kiến trúc (What-if):</b> "
-            "Mô phỏng gốc giả định mạng phẳng đồng nhất 10 Gb/s (tương ứng AWS <code>p3.2xlarge</code> 1 GPU/máy ảo). "
-            "Khi mô hình hóa cụm máy chủ <b>4 GPU/nút nối qua NVLink 100 Gb/s</b> + Ethernet 10 Gb/s liên nút, độ trễ truyền P2P nội bộ và đồng bộ Ring-AllReduce giảm mạnh: "
-            "trên <b>BERT-Large HA_DP</b> mức chênh so với Vĩ mô thu hẹp từ <b>-33,9%</b> còn <b>-6,8%</b>; trên <b>GPT-2 HA_DP</b> (+33,6%) và <b>LA_DP</b> (+108,6%) "
-            "thông lượng mô phỏng vượt lên trên mốc Vĩ mô <code>p3.2xlarge</code> do phần cứng NVLink nhanh hơn hẳn mạng Ethernet 10 Gb/s đơn nút."
-        )
         df_h = pd.DataFrame(hier["rows"])
-        st.dataframe(df_h, width="stretch", hide_index=True)
         name_map = {
             "macro_tok_s": "Mức Vĩ mô (Bảng đo V100)",
             "des_flat_tok_s": "SimPy DES (Mạng phẳng 10 Gb/s)",
@@ -346,18 +376,49 @@ with t3:
             color="Mô hình mạng",
             facet_row="model",
             facet_col="trace",
+            facet_col_spacing=0.06,
             barmode="group",
+            title="Đối chiếu thông lượng: Mạng phẳng 10G vs Phân cấp 2 tầng NVLink 100G + Ethernet 10G",
             color_discrete_map={
                 "Mức Vĩ mô (Bảng đo V100)": "#64748b",
-                "SimPy DES (Mạng phẳng 10 Gb/s)": "#2563eb",
-                "SimPy DES (NVLink 100G + Ethernet 10G)": "#0d9488",
+                "SimPy DES (Mạng phẳng 10 Gb/s)": "#164e96",
+                "SimPy DES (NVLink 100G + Ethernet 10G)": "#2f7d24",
             },
         )
-        style_plotly(fig_h, height=540, lock_positive_y=True)
+        style_plotly(fig_h, height=560, lock_positive_y=True)
+        # Independent Y-axis scale per row, ticks shown ONLY on left column (col=1) to prevent facet overlap
+        fig_h.update_yaxes(matches=None)
+        fig_h.update_yaxes(showticklabels=True, col=1)
+        fig_h.update_yaxes(showticklabels=False, title_text="", col=2)
+        fig_h.update_layout(margin=dict(l=52, r=28, t=54, b=40))
         render_plotly(fig_h)
+
+        h_rows = [
+            [
+                f"<strong>{r['model']}</strong>",
+                r["trace"],
+                r["policy"],
+                f"{r['macro_tok_s']:,.0f}",
+                f"{r['des_flat_tok_s']:,.0f}",
+                f"{r['des_hier_tok_s']:,.0f}",
+                f"{r['diff_flat_pct']:+.1f}%",
+                f"{r['diff_hier_pct']:+.1f}%",
+            ]
+            for r in hier["rows"]
+        ]
+        render_styled_table(
+            ["Mô hình", "Trace", "Phương án", "Vĩ mô", "10G", "2 tầng", "Δ 10G", "Δ 2 tầng"],
+            h_rows,
+            align=["left", "center", "left", "right", "right", "right", "right", "right"],
+        )
+        render_takeaway(
+            "Kịch bản mở rộng kiến trúc (what-if): Khi có NVLink 100 Gb/s nội bộ, độ trễ P2P và Ring-AllReduce giảm mạnh — trên BERT-Large HA_DP mức chênh so với Vĩ mô thu hẹp từ −33,9% còn −6,8%; trên GPT-2 HA_DP thông lượng vượt mốc Vĩ mô p3.2xlarge (+33,6%).",
+            tone="green",
+        )
+    render_source("results/raw/des_hierarchical_topology.json (trục Y tách riêng cho từng hàng mô hình để dễ so sánh).")
 
 st.divider()
 render_page_nav(
     "pages/3_Distributed_6CPU_Gloo.py",
-    label="Tiếp theo — Phần 4: Thực nghiệm Huấn luyện Phân tán PyTorch Gloo (6 tiến trình) & Cải tiến 3 →",
+    label="Tiếp theo — Trang 4: Thực nghiệm PyTorch Gloo (6 tiến trình CPU) & Cải tiến 3 Elastic Grad Accum →",
 )

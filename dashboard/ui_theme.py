@@ -1,8 +1,10 @@
-"""Academic presentation & live-simulation theme (adaptive to both Light projector & Dark browser themes)."""
+"""UET/VNU Academic Slide Presentation Theme for Parcae (White/Blue/Green projector style)."""
 
 from __future__ import annotations
 
+import base64
 import html
+from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 import pandas as pd
@@ -11,17 +13,31 @@ import streamlit as st
 
 from simulator.models import ALL_MODEL_KEYS, ModelSpec, build_model_spec
 
+_ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+
+
+def _load_data_uri(filename: str) -> str:
+    p = _ASSETS_DIR / filename
+    if not p.exists():
+        return ""
+    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
+
+
+_BANNER_URI = _load_data_uri("uet_vnu_banner.png")
+_DUAL_SEAL_URI = _load_data_uri("uet_vnu_dual_seal.png")
+
 
 # High-contrast, projector-safe qualitative palette (distinct hue + luminance per policy)
 POLICY_COLORS: Dict[str, str] = {
     "On-Demand": "#111827",         # Charcoal black (reference ceiling)
     "Parcae-Ideal": "#9333ea",      # Vivid purple (oracle upper bound)
-    "Parcae-Proactive": "#059669",  # Emerald green (primary Parcae)
-    "Parcae-Reactive": "#2563eb",   # Bright royal blue
+    "Parcae-Proactive": "#1f7a2e",  # VNU forest green (primary Parcae)
+    "Parcae-Reactive": "#164e96",   # UET royal blue
     "ParcaeGuard": "#db2777",       # Vivid magenta
     "Varuna": "#dc2626",            # Crimson red
     "Bamboo": "#e69f00",            # High-contrast amber gold
-    "Parcae-ElasticAccum": "#059669",
+    "Parcae-ElasticAccum": "#1f7a2e",
     "Parcae-NoAccum": "#e69f00",
     "Checkpoint-Restart": "#dc2626",
 }
@@ -41,110 +57,531 @@ POLICY_DASHES: Dict[str, str] = {
 }
 
 
+def _dual_seal_css() -> str:
+    if not _DUAL_SEAL_URI:
+        return ""
+    return (
+        f".uet-head-seal, .uet-sec-seal, .uet-sidebar-seal {{"
+        f"background-image: url('{_DUAL_SEAL_URI}');"
+        f"background-size: contain;"
+        f"background-repeat: no-repeat;"
+        f"background-position: center;"
+        f"display: inline-block;"
+        f"}}"
+    )
+
+
 THEME_CSS = """
 <style>
+/* Clean pure white academic canvas */
+.stApp {
+    background-color: #ffffff;
+    color: #1e293b;
+}
 .block-container {
-    padding-top: 2.6rem !important;
+    padding-top: 2.0rem !important;
     padding-bottom: 2.8rem !important;
+    padding-left: 2.2rem !important;
+    padding-right: 2.2rem !important;
     max-width: 1440px !important;
 }
 
-/* Global projector-readable typography for Streamlit widgets & markdown */
+/* Projector-readable typography */
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    font-size: 1.06rem;
-    line-height: 1.62;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #1e293b;
 }
 [data-testid="stCaptionContainer"] p {
     font-size: 0.94rem !important;
     line-height: 1.5 !important;
+    color: #475569 !important;
 }
 label[data-testid="stWidgetLabel"] p {
-    font-size: 1.02rem !important;
+    font-size: 1.0rem !important;
     font-weight: 600 !important;
+    color: #0f3466 !important;
 }
 [data-testid="stExpander"] summary p {
-    font-size: 1.02rem !important;
+    font-size: 1.0rem !important;
     font-weight: 600 !important;
+    color: #164e96 !important;
+}
+[data-testid="stSidebar"] {
+    background-color: #f4f7fc !important;
+    border-right: 1px solid #d5e1f2 !important;
 }
 [data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {
-    font-size: 0.98rem !important;
+    font-size: 0.97rem !important;
+    font-weight: 600 !important;
+    color: #0f3466 !important;
 }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] li {
-    font-size: 0.92rem !important;
-    line-height: 1.55 !important;
+    font-size: 0.91rem !important;
+    line-height: 1.52 !important;
+    color: #334155 !important;
 }
 .katex-display {
     font-size: 1.24rem !important;
 }
 
-/* Academic title block (replaces cover slide) */
-.pres-header {
-    border-bottom: 2px solid rgba(30, 64, 175, 0.7);
-    padding-bottom: 1.05rem;
-    margin-bottom: 1.4rem;
+/* Subtle rounded frame around every Plotly figure (matches reference slide template) */
+[data-testid="stPlotlyChart"] {
+    background: #ffffff;
+    border: 1.5px solid #d5e1f2;
+    border-radius: 12px;
+    padding: 10px 12px 6px 12px;
+    margin: 0.35rem 0 0.9rem 0;
 }
-.pres-kicker {
-    font-size: 0.92rem;
+
+/* ---- COVER SLIDE BANNER (Slide 1 style) ---- */
+.uet-cover {
+    position: relative;
+    background: #ffffff;
+    border: 1.5px solid #d5e1f2;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 52, 102, 0.05);
+}
+.uet-cover-topbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 10px;
+}
+.uet-cover-topbar .bar-blue {
+    background: #0b3c9e;
+}
+.uet-cover-topbar .bar-green {
+    background: #377a22;
+}
+.uet-cover-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #ffffff;
+    border-bottom: 1px solid #d5e1f2;
+}
+.uet-cover-body {
+    padding: 2.35rem 2.6rem 2.1rem 2.6rem;
+    text-align: center;
+    background-image:
+        linear-gradient(to right, rgba(22, 78, 150, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 78, 150, 0.03) 1px, transparent 1px);
+    background-size: 46px 46px;
+}
+.uet-cover-kicker {
+    font-size: 1.02rem;
     font-weight: 700;
-    color: var(--primary-color, #2563eb);
-    letter-spacing: 0.04em;
+    color: #2f7d24;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
+    margin-bottom: 0.65rem;
+}
+.uet-cover-title {
+    margin: 0 auto 0.85rem auto !important;
+    padding: 0 !important;
+    max-width: 980px;
+    font-size: 2.35rem !important;
+    font-weight: 800 !important;
+    color: #0f3466 !important;
+    line-height: 1.24 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+}
+.uet-cover-sub {
+    margin: 0 auto !important;
+    max-width: 900px;
+    color: #334155 !important;
+    font-size: 1.15rem !important;
+    line-height: 1.56 !important;
+}
+.uet-cover-ribbon {
+    height: 36px;
+    position: relative;
+    background: #0f4488;
+    overflow: hidden;
+}
+.uet-cover-ribbon::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 36%;
+    height: 100%;
+    background: #7db46c;
+    clip-path: polygon(0 28%, 100% 72%, 0 100%);
+}
+.uet-cover-ribbon::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 92% 0, 0 0);
+    opacity: 0.14;
+}
+
+/* ---- INNER PAGE HEADER (Slide 2+ style) ---- */
+.uet-page-head {
+    position: relative;
+    text-align: center;
+    padding: 0.95rem 8.2rem 1.1rem 1.8rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 2px solid #d5e1f2;
+    background: linear-gradient(90deg, #ffffff 0%, #f8fbff 50%, #ffffff 100%);
+}
+.uet-head-seal {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 92px;
+    height: 46px;
+}
+.uet-sidebar-seal {
+    width: 72px;
+    height: 37px;
     margin-bottom: 0.35rem;
 }
-.pres-header h1 {
-    margin: 0 0 0.45rem 0 !important;
+@media (max-width: 760px) {
+    .uet-page-head {
+        padding-right: 1.2rem;
+    }
+    .uet-head-seal {
+        position: static;
+        display: block;
+        margin: 0 auto 0.5rem auto;
+        width: 80px;
+        height: 40px;
+    }
+}
+.uet-page-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 5px;
+    background: #164e96;
+}
+.uet-page-head::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 50%;
+    height: 5px;
+    background: #2f7d24;
+}
+.uet-kicker {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #2f7d24;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+}
+.uet-page-title {
+    margin: 0 auto 0.35rem auto !important;
     padding: 0 !important;
-    font-size: 2.12rem !important;
-    font-weight: 700 !important;
-    color: var(--text-color) !important;
+    font-size: 1.98rem !important;
+    font-weight: 800 !important;
+    color: #164e96 !important;
     line-height: 1.24 !important;
 }
-.pres-sub {
-    margin: 0 !important;
-    color: var(--text-color) !important;
-    opacity: 0.86;
-    font-size: 1.14rem !important;
-    line-height: 1.55 !important;
-}
-.pres-authors {
-    margin-top: 0.55rem;
-    font-size: 1.0rem;
-    color: var(--text-color);
-    opacity: 0.78;
+.uet-page-sub {
+    margin: 0 auto !important;
+    max-width: 980px;
+    font-size: 1.08rem !important;
+    color: #475569 !important;
+    line-height: 1.52 !important;
 }
 
-/* Numbered slide-section divider */
-.sec-heading {
+/* ---- SLIDE SECTION DIVIDER (centered green kicker + bold blue title) ---- */
+.uet-sec-head {
+    position: relative;
+    text-align: center;
+    padding: 1.0rem 5.6rem 0.55rem 5.6rem;
+    margin: 1.95rem 0 0.95rem 0;
+    border-top: 1px solid #e2eaf6;
+}
+.uet-sec-seal {
+    position: absolute;
+    top: 12px;
+    right: 4px;
+    width: 72px;
+    height: 36px;
+    opacity: 0.96;
+}
+@media (max-width: 760px) {
+    .uet-sec-head {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    .uet-sec-seal {
+        display: none;
+    }
+}
+.uet-sec-kicker {
+    display: inline-block;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #2f7d24;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.22rem;
+}
+.uet-sec-title {
+    font-size: 1.54rem;
+    font-weight: 800;
+    color: #164e96;
+    line-height: 1.28;
+    margin: 0;
+}
+
+/* ---- NUMBERED TOC GRID (Slide 2 style) ---- */
+.uet-toc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.72rem 1.0rem;
+    margin: 0.45rem 0 1.0rem 0;
+}
+@media (max-width: 820px) {
+    .uet-toc-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.uet-toc-item {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.34);
-    padding-bottom: 0.45rem;
-    margin: 1.8rem 0 1.0rem 0;
+    gap: 0.9rem;
+    background: #eef3fb;
+    border: 1px solid #dce6f5;
+    border-radius: 12px;
+    padding: 0.72rem 1.05rem;
 }
-.sec-num {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.98rem;
-    font-weight: 700;
+.uet-badge-circle {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background: #164e96;
     color: #ffffff;
-    background: #1e3a8a;
-    padding: 0.18rem 0.58rem;
-    border-radius: 4px;
+    font-weight: 800;
+    font-size: 1.02rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
 }
-.sec-text {
-    font-size: 1.4rem;
+.uet-toc-title {
+    font-size: 1.08rem;
     font-weight: 700;
-    color: var(--text-color);
+    color: #0f3466;
+    line-height: 1.25;
+}
+.uet-toc-desc {
+    font-size: 0.92rem;
+    color: #475569;
+    margin-top: 0.12rem;
+    line-height: 1.35;
 }
 
-/* 4-column metric strip (stays on 1 row on projector screens) */
+/* ---- NUMBERED STATEMENT LIST (Slide 3, 12, 15, 40 style) ---- */
+.uet-num-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.62rem;
+    margin: 0.5rem 0 1.0rem 0;
+}
+.uet-num-row {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    background: #eef3fb;
+    border: 1px solid #dce6f5;
+    border-radius: 12px;
+    padding: 0.76rem 1.15rem;
+}
+.uet-num-body {
+    font-size: 1.05rem;
+    color: #1e293b;
+    line-height: 1.5;
+}
+.uet-num-body b {
+    color: #0f3466;
+}
+
+/* ---- SOLID BLUE FORMULA BANNER (Slides 5, 10, 13, 35 style) ---- */
+.uet-formula-banner {
+    background: #164e96;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 1.1rem 1.5rem;
+    margin: 0.55rem 0 0.85rem 0;
+    text-align: center;
+    box-shadow: 0 3px 10px rgba(22, 78, 150, 0.16);
+}
+.uet-formula-banner .f-main {
+    font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    font-size: 1.52rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    line-height: 1.38;
+}
+.uet-formula-banner .f-sub {
+    font-size: 1.0rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 0.3rem;
+}
+
+/* ---- TAKEAWAY CALLOUT BAR (Bottom pill bar on Slides 4, 5, 7, 8, 9, 12, 16-23, 34, 38-40) ---- */
+.uet-takeaway {
+    background: #e8effa;
+    border: 1px solid #cfddf3;
+    border-radius: 12px;
+    padding: 0.85rem 1.3rem;
+    margin: 0.8rem 0 0.55rem 0;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: #0f3466;
+    line-height: 1.5;
+    text-align: left;
+}
+.uet-takeaway.green {
+    background: #edf6eb;
+    border-color: #c5e0be;
+    color: #1e5617;
+}
+.uet-takeaway.amber {
+    background: #fef6e7;
+    border-color: #f3d69b;
+    color: #7c4a03;
+}
+
+/* ---- SOURCE FOOTER (Matches "Nguồn: ..." on every slide) ---- */
+.uet-source {
+    font-size: 0.88rem;
+    color: #64748b;
+    margin: 0.3rem 0 0.9rem 0.15rem;
+    line-height: 1.45;
+}
+
+/* ---- BIG STAT HIGHLIGHT CARD (Slides 10, 13, 31, 33, 36 style) ---- */
+.uet-stat-card {
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.uet-stat-kicker {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0f3466;
+    margin-bottom: 0.25rem;
+}
+.uet-stat-num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #164e96;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    margin: 0.1rem 0 0.25rem 0;
+    white-space: nowrap;
+}
+.uet-stat-num.green {
+    color: #2f7d24;
+}
+.uet-stat-sub {
+    font-size: 0.95rem;
+    color: #334155;
+    line-height: 1.42;
+}
+
+/* ---- PILL TAGS ("BÀI GỐC" blue / "NHÓM TÁI LẬP" green — Slides 16-18) ---- */
+.uet-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.55rem 0 0.45rem 0;
+}
+.uet-pill {
+    display: inline-block;
+    padding: 0.24rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.uet-pill.blue { background: #164e96; }
+.uet-pill.green { background: #2f7d24; }
+.uet-pill.navy { background: #0f3466; }
+.uet-pill-caption {
+    font-size: 0.96rem;
+    color: #334155;
+    font-weight: 500;
+}
+
+/* ---- STYLED ACADEMIC TABLE (Slides 19, 24, 37, 39 style) ---- */
+.uet-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 0.55rem 0 0.95rem 0;
+    border-radius: 10px;
+    border: 1px solid #d5e1f2;
+}
+.uet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.99rem;
+    font-variant-numeric: tabular-nums;
+    background: #ffffff;
+}
+.uet-table thead th {
+    background: #164e96;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.72rem 0.95rem;
+    text-align: left;
+    border-bottom: 2px solid #0f3466;
+    line-height: 1.3;
+}
+.uet-table tbody td {
+    padding: 0.66rem 0.95rem;
+    color: #1e293b;
+    border-bottom: 1px solid #e2eaf6;
+    vertical-align: top;
+    line-height: 1.45;
+}
+.uet-table tbody tr:nth-child(even) td {
+    background: #f3f7fd;
+}
+.uet-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.uet-table td strong {
+    color: #0f3466;
+}
+
+/* ---- 4-COLUMN METRIC STRIP (Restyled to pale UET cards) ---- */
 .metric-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.9rem;
-    margin-bottom: 1.35rem;
+    gap: 0.85rem;
+    margin-bottom: 1.2rem;
 }
 @media (max-width: 920px) {
     .metric-strip {
@@ -152,51 +589,40 @@ label[data-testid="stWidgetLabel"] p {
     }
 }
 .metric-cell {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-left: 4px solid var(--m-accent, #2563eb);
-    border-radius: 6px;
-    padding: 0.95rem 1.15rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-}
-
-/* Dedicated collision-free chart title above Plotly figures */
-.chart-caption-title {
-    font-size: 1.14rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin: 0.65rem 0 0.2rem 0;
-    padding-left: 0.1rem;
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-top: 4px solid var(--m-accent, #164e96);
+    border-radius: 12px;
+    padding: 0.92rem 1.1rem;
+    text-align: left;
 }
 .metric-lbl {
-    color: var(--text-color);
-    opacity: 0.74;
-    font-size: 0.84rem;
-    font-weight: 600;
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
 .metric-val {
-    color: var(--text-color);
-    font-size: 1.62rem;
-    font-weight: 700;
+    color: #0f3466;
+    font-size: 1.42rem;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
-    margin: 0.25rem 0 0.2rem 0;
-    line-height: 1.2;
+    margin: 0.22rem 0 0.16rem 0;
+    line-height: 1.22;
 }
 .metric-note {
-    font-size: 0.92rem;
-    color: var(--text-color);
-    opacity: 0.76;
-    line-height: 1.4;
+    font-size: 0.9rem;
+    color: #475569;
+    line-height: 1.38;
 }
 
-/* Slide comparison / concept cards */
+/* ---- 3-COLUMN CONCEPT / PROBLEM CARDS (Slides 27-28 style) ---- */
 .concept-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.0rem;
-    margin: 0.75rem 0 1.25rem 0;
+    gap: 0.95rem;
+    margin: 0.65rem 0 1.1rem 0;
 }
 @media (max-width: 920px) {
     .concept-grid {
@@ -204,38 +630,58 @@ label[data-testid="stWidgetLabel"] p {
     }
 }
 .concept-card {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-top: 3.5px solid #1e3a8a;
-    border-radius: 5px;
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-top: 4px solid #164e96;
+    border-radius: 12px;
     padding: 1.05rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 .concept-card.muted {
     border-top-color: #64748b;
 }
 .concept-card.accent {
-    border-top-color: #0d9488;
+    border-top-color: #2f7d24;
+    background: #f1f8ef;
+    border-color: #cde3c8;
 }
 .concept-title {
-    font-size: 1.12rem;
-    font-weight: 700;
-    color: var(--text-color);
+    font-size: 1.14rem;
+    font-weight: 800;
+    color: #0f3466;
     margin-bottom: 0.45rem;
 }
+.concept-card.accent .concept-title {
+    color: #1e5617;
+}
 .concept-body {
-    font-size: 1.03rem;
-    color: var(--text-color);
-    opacity: 0.9;
-    line-height: 1.58;
+    font-size: 1.02rem;
+    color: #1e293b;
+    line-height: 1.56;
+}
+.concept-chip {
+    margin-top: 0.85rem;
+    background: #164e96;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+    padding: 0.42rem 0.7rem;
+    border-radius: 8px;
+}
+.concept-card.accent .concept-chip {
+    background: #2f7d24;
 }
 
-/* Architecture pipeline diagram (ARIMA -> Monte Carlo -> DP) */
+/* ---- ARCHITECTURE PIPELINE FLOW (ARIMA -> Monte Carlo -> DP) ---- */
 .arch-flow {
     display: grid;
     grid-template-columns: 1fr auto 1fr auto 1fr;
     align-items: stretch;
-    gap: 0.6rem;
-    margin: 0.75rem 0 1.25rem 0;
+    gap: 0.55rem;
+    margin: 0.65rem 0 1.05rem 0;
 }
 @media (max-width: 920px) {
     .arch-flow {
@@ -246,61 +692,96 @@ label[data-testid="stWidgetLabel"] p {
     }
 }
 .arch-step {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 5px;
-    padding: 0.95rem 1.1rem;
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-radius: 12px;
+    padding: 0.95rem 1.08rem;
 }
 .arch-tag {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: #0d9488;
+    display: inline-block;
+    background: #164e96;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 800;
     text-transform: uppercase;
-    margin-bottom: 0.25rem;
+    letter-spacing: 0.03em;
+    padding: 0.16rem 0.58rem;
+    border-radius: 999px;
+    margin-bottom: 0.45rem;
 }
 .arch-name {
     font-size: 1.12rem;
-    font-weight: 700;
-    color: var(--text-color);
+    font-weight: 800;
+    color: #0f3466;
     margin-bottom: 0.35rem;
 }
 .arch-desc {
-    font-size: 1.0rem;
-    color: var(--text-color);
-    opacity: 0.88;
-    line-height: 1.54;
+    font-size: 0.99rem;
+    color: #1e293b;
+    line-height: 1.52;
+    background: #ffffff;
+    border: 1px solid #e2eaf6;
+    border-radius: 8px;
+    padding: 0.65rem 0.8rem;
 }
 .arch-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--text-color);
-    opacity: 0.6;
-    padding: 0 0.2rem;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #164e96;
+    padding: 0 0.15rem;
 }
 
-/* Technical note / finding box */
+/* ---- TECHNICAL NOTE / CALLOUT BOX ---- */
 .tech-note {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-left: 4px solid #2563eb;
-    border-radius: 4px;
-    padding: 0.9rem 1.15rem;
-    margin: 0.55rem 0 1.15rem 0;
-    color: var(--text-color);
-    font-size: 1.04rem;
-    line-height: 1.62;
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-left: 4.5px solid #164e96;
+    border-radius: 10px;
+    padding: 0.9rem 1.18rem;
+    margin: 0.55rem 0 1.05rem 0;
+    color: #1e293b;
+    font-size: 1.02rem;
+    line-height: 1.58;
 }
 .tech-note.caution {
     border-left-color: #d97706;
-    background: rgba(217, 119, 6, 0.1);
-    border-color: rgba(217, 119, 6, 0.38);
+    background: #fef8ec;
+    border-color: #f3d69b;
 }
 
-/* 32-GPU technical node matrix */
+/* ---- Q&A APPENDIX CARDS (Slide 42 style) ---- */
+.uet-qa-card {
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-radius: 12px;
+    padding: 0.95rem 1.25rem;
+    margin-bottom: 0.72rem;
+}
+.uet-qa-q {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #164e96;
+    margin-bottom: 0.3rem;
+}
+.uet-qa-a {
+    font-size: 1.01rem;
+    color: #1e293b;
+    line-height: 1.55;
+}
+
+/* ---- CHART CAPTION TITLE ---- */
+.chart-caption-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f3466;
+    margin: 0.55rem 0 0.12rem 0;
+    padding-left: 0.15rem;
+}
+
+/* ---- 32-GPU TECHNICAL NODE MATRIX ---- */
 .rack-bar {
     display: flex;
     flex-wrap: wrap;
@@ -309,15 +790,14 @@ label[data-testid="stWidgetLabel"] p {
     gap: 0.55rem;
     margin-bottom: 0.6rem;
     font-size: 1.0rem;
-    color: var(--text-color);
+    color: #0f3466;
 }
 .rack-key {
     display: flex;
     flex-wrap: wrap;
     gap: 1.0rem;
-    font-size: 0.94rem;
-    color: var(--text-color);
-    opacity: 0.9;
+    font-size: 0.93rem;
+    color: #334155;
 }
 .key-item {
     display: inline-flex;
@@ -327,16 +807,16 @@ label[data-testid="stWidgetLabel"] p {
 .key-swatch {
     width: 14px;
     height: 14px;
-    border-radius: 2px;
+    border-radius: 3px;
     display: inline-block;
 }
 .gpu-matrix {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 7px;
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 5px;
+    background: #eef3fb;
+    border: 1.5px solid #d5e1f2;
+    border-radius: 12px;
     padding: 12px;
 }
 @media (max-width: 768px) {
@@ -345,7 +825,7 @@ label[data-testid="stWidgetLabel"] p {
     }
 }
 .node-cell {
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 8px 4px;
     text-align: center;
     min-height: 62px;
@@ -355,20 +835,21 @@ label[data-testid="stWidgetLabel"] p {
     justify-content: center;
     font-variant-numeric: tabular-nums;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    color: var(--text-color);
 }
 .node-cell.active {
-    background: rgba(37, 99, 235, 0.16);
-    border: 1px solid rgba(59, 130, 246, 0.6);
+    background: #dce8fa;
+    border: 1.5px solid #164e96;
+    color: #0f3466;
 }
 .node-cell.spare {
-    background: var(--background-color);
-    border: 1px solid rgba(148, 163, 184, 0.38);
-    opacity: 0.82;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
 }
 .node-cell.lost {
-    background: rgba(220, 38, 38, 0.18);
-    border: 1px solid rgba(239, 68, 68, 0.68);
+    background: #fee2e2;
+    border: 1.5px solid #dc2626;
+    color: #991b1b;
 }
 .node-id {
     font-size: 0.9rem;
@@ -381,14 +862,13 @@ label[data-testid="stWidgetLabel"] p {
     font-weight: 600;
     margin-top: 3px;
     line-height: 1.15;
-    opacity: 0.92;
 }
 
-/* Pipeline topology specification panel */
+/* ---- PIPELINE TOPOLOGY PANEL ---- */
 .topo-panel {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 5px;
+    background: #eef3fb;
+    border: 1.5px solid #d5e1f2;
+    border-radius: 12px;
     padding: 1.0rem 1.15rem;
     height: 100%;
 }
@@ -396,72 +876,71 @@ label[data-testid="stWidgetLabel"] p {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+    border-bottom: 1px solid #cbd8ee;
     padding-bottom: 0.5rem;
     margin-bottom: 0.7rem;
 }
 .topo-title {
     font-size: 1.06rem;
-    font-weight: 700;
-    color: var(--text-color);
+    font-weight: 800;
+    color: #0f3466;
 }
 .topo-spec {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    color: var(--text-color);
-    background: var(--background-color);
-    border: 1px solid rgba(148, 163, 184, 0.38);
-    padding: 0.15rem 0.55rem;
-    border-radius: 3px;
+    color: #ffffff;
+    background: #164e96;
+    padding: 0.16rem 0.6rem;
+    border-radius: 999px;
 }
 .topo-branch {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 5px;
-    padding: 0.45rem 0.55rem;
+    padding: 0.45rem 0.58rem;
     margin-bottom: 0.45rem;
-    background: var(--background-color);
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    border-radius: 4px;
+    background: #ffffff;
+    border: 1px solid #dce6f5;
+    border-radius: 8px;
 }
 .topo-bname {
     font-size: 0.9rem;
     font-weight: 700;
-    color: var(--text-color);
+    color: #0f3466;
     min-width: 68px;
 }
 .topo-stage {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.84rem;
     padding: 0.16rem 0.46rem;
-    border-radius: 3px;
-    background: rgba(37, 99, 235, 0.12);
-    border: 1px solid rgba(59, 130, 246, 0.45);
-    color: var(--text-color);
+    border-radius: 4px;
+    background: #dce8fa;
+    border: 1px solid #7aa3de;
+    color: #0f3466;
     white-space: nowrap;
 }
 .topo-stage.lost {
-    background: rgba(220, 38, 38, 0.18);
-    border-color: rgba(239, 68, 68, 0.7);
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
     text-decoration: line-through;
 }
 .topo-sep {
-    color: var(--text-color);
-    opacity: 0.55;
-    font-size: 0.86rem;
+    color: #164e96;
+    font-size: 0.88rem;
+    font-weight: 700;
 }
 .topo-unassigned {
     margin-top: 0.5rem;
     padding: 0.45rem 0.55rem;
-    border-top: 1px solid rgba(148, 163, 184, 0.25);
-    color: var(--text-color);
-    opacity: 0.85;
+    border-top: 1px solid #cbd8ee;
+    color: #334155;
     font-size: 0.92rem;
 }
 
-/* Compact inline counters */
+/* ---- COMPACT COUNTERS ---- */
 .count-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -469,59 +948,38 @@ label[data-testid="stWidgetLabel"] p {
     margin: 0.6rem 0 0.9rem 0;
 }
 .count-cell {
-    background: var(--secondary-background-color);
-    border: 1px solid rgba(148, 163, 184, 0.32);
-    border-radius: 4px;
+    background: #eef3fb;
+    border: 1px solid #d5e1f2;
+    border-radius: 10px;
     padding: 0.55rem 0.65rem;
+    text-align: center;
 }
 .count-cell .v {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--text-color);
+    font-size: 1.42rem;
+    font-weight: 800;
+    color: #164e96;
     font-variant-numeric: tabular-nums;
 }
 .count-cell .k {
-    font-size: 0.86rem;
-    color: var(--text-color);
-    opacity: 0.78;
+    font-size: 0.85rem;
+    color: #334155;
+    font-weight: 600;
 }
 
-/* Sidebar academic outline */
-.sidebar-meta {
-    border-bottom: 1px solid rgba(148, 163, 184, 0.32);
-    padding-bottom: 0.8rem;
-    margin-bottom: 0.8rem;
-}
-.sidebar-uni {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--primary-color, #2563eb);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-}
-.sidebar-title {
-    font-size: 1.08rem;
-    font-weight: 700;
-    color: var(--text-color);
-    margin-top: 0.2rem;
-    line-height: 1.35;
-}
-.sidebar-sub {
-    font-size: 0.9rem;
-    color: var(--text-color);
-    opacity: 0.78;
-    margin-top: 0.3rem;
-    line-height: 1.45;
-}
-
+/* ---- TABS ---- */
 div[data-baseweb="tab-list"] {
-    gap: 0.85rem !important;
+    gap: 0.55rem !important;
+    border-bottom: 2px solid #dce6f5 !important;
 }
 button[data-baseweb="tab"] {
-    font-weight: 600 !important;
-    font-size: 1.02rem !important;
+    font-weight: 700 !important;
+    font-size: 0.96rem !important;
+    color: #334155 !important;
     padding-left: 0.35rem !important;
     padding-right: 0.35rem !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: #164e96 !important;
 }
 </style>
 """
@@ -530,25 +988,66 @@ button[data-baseweb="tab"] {
 def setup_page(title: str) -> None:
     st.set_page_config(page_title=title, layout="wide")
     st.markdown(THEME_CSS, unsafe_allow_html=True)
+    seal_css = _dual_seal_css()
+    if seal_css:
+        st.markdown(f"<style>{seal_css}</style>", unsafe_allow_html=True)
     with st.sidebar:
+        seal_html = '<span class="uet-sidebar-seal" aria-label="UET VNU"></span>' if _DUAL_SEAL_URI else ""
+        st.markdown(
+            f'<div style="border-bottom:2px solid #164e96;padding-bottom:0.45rem;margin-bottom:0.6rem;">'
+            f'{seal_html}'
+            f'<div style="font-size:0.76rem;font-weight:800;color:#2f7d24;letter-spacing:0.05em;text-transform:uppercase;">'
+            f'ĐHQGHN · UET</div>'
+            f'<div style="font-size:1.05rem;font-weight:800;color:#164e96;margin-top:0.1rem;">'
+            f'Báo cáo Parcae</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
         st.caption(
-            "**Bố cục trình bày (5 phần):**\n"
-            "1. **app**: Bài toán, Liveput & Mô phỏng 32 GPU\n"
-            "2. **Macro Simulation**: Kết quả Vĩ mô & ParcaeGuard\n"
-            "3. **Micro SimPy DES**: Giải phẫu 1F1B & Mạng 2 tầng\n"
-            "4. **Distributed 6CPU Gloo**: Thực nghiệm PyTorch Gloo\n"
-            "5. **Verification and Audit**: Kiểm toán & Kết luận"
+            "**Mục lục trình bày (5 trang / 10 phần):**\n"
+            "1. **app** — 01–04: Bối cảnh, Liveput, Giải pháp & Demo 32 GPU\n"
+            "2. **Macro Simulation** — 05–07: Vĩ mô 60s, ARIMA & ParcaeGuard\n"
+            "3. **Micro SimPy DES** — 05–07: 1F1B, Gantt 120s & NVLink 2 tầng\n"
+            "4. **Distributed 6CPU Gloo** — 07: PyTorch Gloo & Elastic Accum\n"
+            "5. **Verification and Audit** — 08–10 & Phụ lục: Phản biện, Kết luận & Q&A"
         )
 
 
-def render_header(kicker: str, title: str, subtitle: str, authors: Optional[str] = None) -> None:
-    author_html = f'<div class="pres-authors">{html.escape(authors)}</div>' if authors else ""
+def render_cover(kicker: str, title: str, subtitle: str) -> None:
+    if _BANNER_URI:
+        top_html = f'<img src="{_BANNER_URI}" alt="UET & VNU Logo" class="uet-cover-banner-img" />'
+    else:
+        top_html = (
+            '<div class="uet-cover-topbar">'
+            '<div class="bar-blue"></div><div class="bar-green"></div>'
+            '</div>'
+        )
     st.markdown(
         f"""
-        <div class="pres-header">
-            <div class="pres-kicker">{html.escape(kicker)}</div>
-            <h1>{html.escape(title)}</h1>
-            <p class="pres-sub">{html.escape(subtitle)}</p>
+        <div class="uet-cover">
+            {top_html}
+            <div class="uet-cover-body">
+                <div class="uet-cover-kicker">{html.escape(kicker)}</div>
+                <h1 class="uet-cover-title">{html.escape(title)}</h1>
+                <p class="uet-cover-sub">{html.escape(subtitle)}</p>
+            </div>
+            <div class="uet-cover-ribbon"></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_header(kicker: str, title: str, subtitle: str, authors: Optional[str] = None) -> None:
+    author_html = f'<div style="margin-top:0.45rem;font-size:0.96rem;color:#475569;">{html.escape(authors)}</div>' if authors else ""
+    seal_html = '<span class="uet-head-seal" aria-label="UET VNU Seal"></span>' if _DUAL_SEAL_URI else ""
+    st.markdown(
+        f"""
+        <div class="uet-page-head">
+            {seal_html}
+            <div class="uet-kicker">{html.escape(kicker)}</div>
+            <h1 class="uet-page-title">{html.escape(title)}</h1>
+            <p class="uet-page-sub">{html.escape(subtitle)}</p>
             {author_html}
         </div>
         """,
@@ -556,16 +1055,123 @@ def render_header(kicker: str, title: str, subtitle: str, authors: Optional[str]
     )
 
 
-def render_section(number: str, title: str) -> None:
+def render_section(kicker_or_number: str, title: str) -> None:
+    seal_html = '<span class="uet-sec-seal" aria-label="UET VNU"></span>' if _DUAL_SEAL_URI else ""
     st.markdown(
-        f'<div class="sec-heading"><span class="sec-num">{html.escape(number)}</span>'
-        f'<span class="sec-text">{html.escape(title)}</span></div>',
+        f'<div class="uet-sec-head">'
+        f'{seal_html}'
+        f'<div class="uet-sec-kicker">{html.escape(kicker_or_number)}</div>'
+        f'<div class="uet-sec-title">{html.escape(title)}</div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
 
+def render_toc(items: Sequence[Tuple[str, str, str]]) -> None:
+    cells = [
+        f'<div class="uet-toc-item">'
+        f'<div class="uet-badge-circle">{html.escape(num)}</div>'
+        f'<div><div class="uet-toc-title">{html.escape(title)}</div>'
+        f'<div class="uet-toc-desc">{html.escape(desc)}</div></div>'
+        f'</div>'
+        for num, title, desc in items
+    ]
+    st.markdown(f'<div class="uet-toc-grid">{"".join(cells)}</div>', unsafe_allow_html=True)
+
+
+def render_numbered_rows(rows: Sequence[Tuple[str, str]]) -> None:
+    html_rows = [
+        f'<div class="uet-num-row">'
+        f'<div class="uet-badge-circle">{html.escape(num)}</div>'
+        f'<div class="uet-num-body">{body_html}</div>'
+        f'</div>'
+        for num, body_html in rows
+    ]
+    st.markdown(f'<div class="uet-num-list">{"".join(html_rows)}</div>', unsafe_allow_html=True)
+
+
+def render_formula_banner(formula_html: str, subtitle: Optional[str] = None) -> None:
+    sub_html = f'<div class="f-sub">{subtitle}</div>' if subtitle else ""
+    st.markdown(
+        f'<div class="uet-formula-banner"><div class="f-main">{formula_html}</div>{sub_html}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_takeaway(text_html: str, tone: str = "blue") -> None:
+    cls = "uet-takeaway"
+    if tone == "green":
+        cls += " green"
+    elif tone == "amber":
+        cls += " amber"
+    st.markdown(f'<div class="{cls}">{text_html}</div>', unsafe_allow_html=True)
+
+
+def render_source(text: str) -> None:
+    st.markdown(f'<div class="uet-source">Nguồn: {html.escape(text)}</div>', unsafe_allow_html=True)
+
+
+def render_big_stat(value: str, label: str, sub: str = "", green: bool = False) -> None:
+    num_cls = "uet-stat-num green" if green else "uet-stat-num"
+    sub_html = f'<div class="uet-stat-sub">{sub}</div>' if sub else ""
+    st.markdown(
+        f'<div class="uet-stat-card">'
+        f'<div class="uet-stat-kicker">{html.escape(label)}</div>'
+        f'<div class="{num_cls}">{html.escape(value)}</div>'
+        f'{sub_html}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_pill_label(badge: str, caption: str, tone: str = "blue") -> None:
+    cls = tone if tone in ("blue", "green", "navy") else "blue"
+    st.markdown(
+        f'<div class="uet-pill-row">'
+        f'<span class="uet-pill {cls}">{html.escape(badge)}</span>'
+        f'<span class="uet-pill-caption">{caption}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_styled_table(
+    headers: Sequence[str],
+    rows: Sequence[Sequence[str]],
+    align: Optional[Sequence[str]] = None,
+) -> None:
+    def _al(idx: int) -> str:
+        if align and idx < len(align):
+            return f' style="text-align:{align[idx]};"'
+        return ""
+
+    head_html = "".join(f'<th{_al(i)}>{html.escape(h)}</th>' for i, h in enumerate(headers))
+    body_rows = []
+    for r in rows:
+        tds = "".join(f'<td{_al(i)}>{cell}</td>' for i, cell in enumerate(r))
+        body_rows.append(f"<tr>{tds}</tr>")
+    st.markdown(
+        f'<div class="uet-table-wrap"><table class="uet-table">'
+        f'<thead><tr>{head_html}</tr></thead>'
+        f'<tbody>{"".join(body_rows)}</tbody>'
+        f'</table></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_qa_cards(items: Sequence[Tuple[str, str]]) -> None:
+    cards = [
+        f'<div class="uet-qa-card">'
+        f'<div class="uet-qa-q">{html.escape(q)}</div>'
+        f'<div class="uet-qa-a">{a_html}</div>'
+        f'</div>'
+        for q, a_html in items
+    ]
+    st.markdown("".join(cards), unsafe_allow_html=True)
+
+
 def render_metrics(items: Sequence[Tuple[str, str, str]]) -> None:
-    accents = ("#2563eb", "#0d9488", "#4f46e5", "#d97706")
+    accents = ("#164e96", "#2f7d24", "#0f3466", "#d97706")
     cells = [
         f'<div class="metric-cell" style="--m-accent:{accents[idx % len(accents)]}">'
         f'<div class="metric-lbl">{html.escape(lbl)}</div>'
@@ -606,11 +1212,11 @@ def render_gpu_rack(victims: Iterable[int], after_cfg: Tuple[int, int], total_gp
     st.markdown(
         f"""
         <div class="rack-bar">
-            <div style="font-weight:700;">Phân bổ 32 nút GPU tại thời điểm thu hồi (Phút 2)</div>
+            <div style="font-weight:800;">Phân bổ 32 nút GPU tại thời điểm thu hồi (Phút 2)</div>
             <div class="rack-key">
-                <span class="key-item"><span class="key-swatch" style="background:rgba(37,99,235,0.35);border:1px solid #3b82f6"></span>Trong pipeline ({len(active_set)})</span>
-                <span class="key-item"><span class="key-swatch" style="background:rgba(148,163,184,0.2);border:1px solid #94a3b8"></span>Ngoài pipeline ({len(survivors) - len(active_set)})</span>
-                <span class="key-item"><span class="key-swatch" style="background:rgba(220,38,38,0.35);border:1px solid #ef4444"></span>Bị thu hồi ({len(victim_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:#dce8fa;border:1.5px solid #164e96"></span>Trong pipeline ({len(active_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:#ffffff;border:1px solid #cbd5e1"></span>Ngoài pipeline ({len(survivors) - len(active_set)})</span>
+                <span class="key-item"><span class="key-swatch" style="background:#fee2e2;border:1.5px solid #dc2626"></span>Bị thu hồi ({len(victim_set)})</span>
             </div>
         </div>
         <div class="gpu-matrix">{"".join(cells)}</div>
@@ -632,8 +1238,8 @@ def build_pipeline_card_html(
 
     if not d or not p:
         body.append(
-            '<div style="padding:0.65rem;border-radius:3px;background:rgba(220,38,38,0.14);'
-            'border:1px solid rgba(239,68,68,0.55);font-size:0.84rem;">'
+            '<div style="padding:0.7rem;border-radius:8px;background:#fee2e2;'
+            'border:1px solid #dc2626;color:#991b1b;font-size:0.95rem;font-weight:600;">'
             "Số GPU khả dụng thấp hơn độ sâu pipeline tối thiểu (P_min)."
             "</div>"
         )
@@ -672,12 +1278,11 @@ def style_plotly(
     y_upper: Optional[float] = None,
     y_tickformat: Optional[str] = None,
 ) -> go.Figure:
-    # Transparent background so Streamlit's active Light/Dark theme renders axis ticks with full contrast
     fig.update_layout(
         height=height + 24,
-        font=dict(size=14),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(size=14, color="#1e293b"),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
         margin=dict(l=28, r=22, t=44, b=32),
         legend=dict(
             orientation="h",
@@ -686,29 +1291,29 @@ def style_plotly(
             xanchor="left",
             x=0,
             bgcolor="rgba(0,0,0,0)",
-            font=dict(size=13),
+            font=dict(size=13, color="#1e293b"),
         ),
     )
     fig.update_xaxes(
         showgrid=False,
         showline=True,
-        linewidth=1,
-        linecolor="rgba(148, 163, 184, 0.45)",
+        linewidth=1.2,
+        linecolor="#94a3b8",
         fixedrange=True,
-        title_font=dict(size=14),
-        tickfont=dict(size=13),
+        title_font=dict(size=14, color="#0f3466"),
+        tickfont=dict(size=13, color="#334155"),
     )
     fig.update_yaxes(
         showgrid=True,
-        gridcolor="rgba(148, 163, 184, 0.22)",
+        gridcolor="#e2eaf6",
         zeroline=True,
-        zerolinecolor="rgba(148, 163, 184, 0.45)",
+        zerolinecolor="#94a3b8",
         showline=True,
-        linewidth=1,
-        linecolor="rgba(148, 163, 184, 0.45)",
+        linewidth=1.2,
+        linecolor="#94a3b8",
         fixedrange=True,
-        title_font=dict(size=14),
-        tickfont=dict(size=13),
+        title_font=dict(size=14, color="#0f3466"),
+        tickfont=dict(size=13, color="#334155"),
     )
     if x_title is not None:
         fig.update_xaxes(title_text=x_title)
@@ -725,8 +1330,6 @@ def style_plotly(
 
 
 def render_plotly(fig: go.Figure, top_margin: int = 38, legend_y: float = 1.03) -> None:
-    # Extract any Plotly layout title into a dedicated HTML header above the canvas
-    # so horizontal top legends NEVER collide with chart titles.
     raw_title = fig.layout.title.text if (fig.layout and fig.layout.title) else None
     if raw_title:
         st.markdown(f'<div class="chart-caption-title">{html.escape(str(raw_title))}</div>', unsafe_allow_html=True)
@@ -741,7 +1344,7 @@ def render_plotly(fig: go.Figure, top_margin: int = 38, legend_y: float = 1.03) 
             x=0,
             bgcolor="rgba(0,0,0,0)",
             title_text="",
-            font=dict(size=13),
+            font=dict(size=13, color="#1e293b"),
         ),
     )
     st.plotly_chart(
@@ -753,7 +1356,6 @@ def render_plotly(fig: go.Figure, top_margin: int = 38, legend_y: float = 1.03) 
 
 
 def render_page_nav(page_path: str, label: str) -> None:
-    """Render a bottom presentation transition link that degrades gracefully under standalone file tests."""
     try:
         st.page_link(page_path, label=label)
     except Exception:
@@ -761,7 +1363,6 @@ def render_page_nav(page_path: str, label: str) -> None:
 
 
 def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = True) -> None:
-    """Explain and display exact ModelSpec parameters extracted from the chosen DNN model."""
     bytes_per_param = (1 + model.optim_state_cnt) * 4
     total_state_gib = (model.total_params * bytes_per_param) / (1024**3)
     best32 = model.best_strategy(32)
@@ -784,10 +1385,10 @@ def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = 
         f"(cực đại ở 32 GPU: <b>{html.escape(best32_str)}</b>); cỡ lô <b>Global Batch = {model.train_batch_size}</b> "
         f"(micro-batch = {model.micro_batch_size}, {html.escape(unit_conv)}); miền chia tầng hợp lệ <b>P ∈ [{model.min_pp}, {model.max_pp}]</b>{html.escape(ig_p)}.<br>"
         f"• <b>Đưa vào thời gian chuyển cấu hình <i>h_t</i>:</b> Kiến trúc <b>{len(model.layer_params)} khối lớp</b> với "
-        f"<b>{model.total_params / 1e6:,.2f} triệu tham số</b> × {bytes_per_param} byte (ước lượng bộ nhớ trạng thái của bộ mô phỏng: FP32 + {model.optim_state_cnt} trạng thái optimizer) = "
+        f"<b>{model.total_params / 1e6:,.2f} triệu tham số</b> × {bytes_per_param} byte (ước lượng bộ nhớ trạng thái: FP32 + {model.optim_state_cnt} trạng thái optimizer) = "
         f"<b>{total_state_gib:.2f} GiB trạng thái</b> (chia theo <i>P</i> tầng để tra độ trễ P2P 10 Gb/s), cộng chi phí "
         f"Rendezvous (<b>{model.rdzv_time_ms / 1000:.1f}s</b>), khởi tạo tiến trình (<b>{model.proc_time_ms:.0f} ms</b>), dựng mô hình và tạo nhóm NCCL.<br>"
-        f"<span style='opacity:0.82'><i>Lưu ý:</i> Các giá trị <i>h_t</i> là ước lượng chi phí chuyển trạng thái theo mô hình; dashboard không huấn luyện GPT-2/GPT-3 thật trên 32 GPU vật lý.</span>"
+        f"<span style='color:#475569'><i>Lưu ý:</i> Các giá trị <i>h_t</i> là ước lượng chi phí chuyển trạng thái theo mô hình; dashboard không huấn luyện GPT-2/GPT-3 thật trên 32 GPU vật lý.</span>"
     )
 
     if show_catalog_expander:
@@ -830,4 +1431,3 @@ def render_model_extraction_box(model: ModelSpec, show_catalog_expander: bool = 
             ]
             st.markdown(f"**2. Bảng tra thông lượng thực nghiệm V100 `q(D, P)` của {model.display_name} ({len(prof_rows)} cấu hình)**")
             st.dataframe(pd.DataFrame(prof_rows), width="stretch", hide_index=True, height=260)
-

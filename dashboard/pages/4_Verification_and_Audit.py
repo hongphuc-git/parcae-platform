@@ -1,4 +1,4 @@
-"""Phần 5 — Kiểm toán Dữ liệu Tự động, Giới hạn Phương pháp và Kết luận."""
+"""Trang 5 — Phản biện, Tổng hợp 3 cải tiến, Kết luận, Kiểm toán 14 tệp JSON & Phụ lục Q&A."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -16,48 +15,103 @@ DASH_DIR = Path(__file__).resolve().parent.parent
 if str(DASH_DIR) not in sys.path:
     sys.path.insert(0, str(DASH_DIR))
 
-from ui_theme import render_header, render_metrics, render_note, render_page_nav, render_section, setup_page
+from ui_theme import (
+    render_header,
+    render_metrics,
+    render_note,
+    render_numbered_rows,
+    render_page_nav,
+    render_qa_cards,
+    render_section,
+    render_source,
+    render_styled_table,
+    render_takeaway,
+    setup_page,
+)
 
-setup_page("Phần 5 · Kiểm toán & Kết luận — Parcae")
+setup_page("Phần 5 · Phản biện, Kiểm toán & Kết luận — Parcae")
 
+RAW_DIR = ROOT / "results" / "raw"
 MANIFEST_PATH = ROOT / "results" / "audit_manifest.json"
 
+
+def _load_json(name: str):
+    p = RAW_DIR / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+m12h = _load_json("macro_12h_guard.json")
+mstress = _load_json("macro_guard_stress.json")
+hier = _load_json("des_hierarchical_topology.json")
+elastic = _load_json("gloo_elastic_accum.json")
+pred_eval = _load_json("predictor_eval.json")
+
 render_header(
-    "PHẦN 5 TRÌNH BÀY · ĐỐI CHIẾU TÁI LẬP, GIỚI HẠN PHƯƠNG PHÁP VÀ KẾT LUẬN",
-    "Kiểm toán Độc lập Toàn bộ Kết quả Thực nghiệm và Tổng kết Đóng góp",
-    "Tổng hợp những kết luận rút ra từ quá trình tái hiện Parcae, ranh giới trung thực giữa mô phỏng và phần cứng thực tế, cùng bảng kiểm tra toàn vẹn 14 tệp dữ liệu gốc.",
+    "08–10 / PHẢN BIỆN, KẾT LUẬN & PHỤ LỤC Q&A",
+    "Phản biện Giới hạn, Tổng hợp 3 Cải tiến và Kiểm toán Độc lập",
+    "Ranh giới trung thực giữa mô phỏng và phần cứng vật lý, bảng tổng hợp 3 đóng góp mở rộng, kiểm toán toàn vẹn 14 tệp kết quả gốc và bộ câu hỏi dự phòng.",
 )
 
-render_section("5.1", "Tổng kết kết quả chính, 3 cải tiến kỹ thuật và ranh giới nghiên cứu")
-st.markdown(
-    """
-    <div class="concept-grid">
-        <div class="concept-card accent">
-            <div class="concept-title">1. Giá trị cốt lõi của Parcae (Chuyển cấu hình trực tiếp)</div>
-            <div class="concept-body">
-                Tránh được chi phí hủy bước dở dang (<i>rollback</i>) của Varuna và không phải gánh 18%–20% tính toán dư thừa cố định như Bamboo; đặc biệt hiệu quả khi số Spot GPU giảm dưới độ sâu pipeline cố định <i>P</i>.
-            </div>
-        </div>
-        <div class="concept-card">
-            <div class="concept-title">2. Tổng kết 3 cải tiến mở rộng của nhóm</div>
-            <div class="concept-body">
-                <b>(1) ParcaeGuard (Phần 2.5):</b> Chặn dự báo ARIMA sai nhịp ở chế độ nhiễu gắt (<code>IID_30p</code>, <code>DIURNAL_WAVE</code>) và tăng <b>+8,7%</b> trên GPT-3 12h (đổi lại bảo thủ hơn trên chuỗi mượt GPT-2 12h).<br>
-                <b>(2) Mạng 2 tầng NVLink/Ethernet (Phần 3.4):</b> Giảm mạnh nghẽn đồng bộ Ring-AllReduce so với mạng phẳng 10 Gb/s.<br>
-                <b>(3) Elastic Gradient Accumulation (Phần 4):</b> Bảo toàn bất biến <b>Global Batch Size = 128</b> và khôi phục độ chính xác từ <b>82,8% → 100,0%</b> khi co giãn nhánh.
-            </div>
-        </div>
-        <div class="concept-card muted">
-            <div class="concept-title">3. Ranh giới trung thực của nghiên cứu</div>
-            <div class="concept-body">
-                Nhóm không thuê cụm 32 GPU V100 AWS thật để huấn luyện GPT-2/GPT-3 đầy đủ; tầng Vĩ mô và Vi mô dựa trên phát lại dấu vết AWS kết hợp bảng đo V100 công bố của tác giả, còn tầng thực nghiệm cập nhật trọng số thật được kiểm chứng trên mô hình MLP 3 tầng (6 tiến trình CPU Gloo).
-            </div>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+# --- 08 / CRITIQUE & LIMITATIONS (Slide 26 style) ---
+render_section("08 / PHẢN BIỆN", "Giới hạn và ranh giới trung thực của nghiên cứu")
+render_note(
+    "<b style='color:#0f3466;font-size:1.08rem;'>Những giới hạn cần nêu rõ khi báo cáo:</b><br>"
+    "• <b>Chưa chạy cụm GPU vật lý AWS:</b> Nhóm không thuê 32 GPU V100 thật để huấn luyện GPT-2/GPT-3 đầy đủ; tầng Vĩ mô và Vi mô dựa trên phát lại dấu vết AWS <code>p3trace</code> kết hợp bảng đo V100 công bố của tác giả.<br>"
+    "• <b>Mô hình chi phí chuyển trạng thái <i>h<sub>t</sub></i>:</b> Được ước lượng từ số tham số × 12 byte (FP32 + 2 trạng thái optimizer), độ trễ P2P 10 Gb/s và thời gian khởi tạo/rendezvous — không thay thế bộ mô hình hóa bộ nhớ framework đầy đủ.<br>"
+    "• <b>Kiểm chứng huấn luyện thật ở quy mô nhỏ:</b> Chạy trên 6 tiến trình CPU (PyTorch <code>gloo</code>) với mạng MLP 3 tầng và dữ liệu tổng hợp 512 mẫu để xác nhận đúng đắn cơ chế đồng bộ đạo hàm và co giãn lô.<br>"
+    "• <b>Đánh đổi của ParcaeGuard:</b> Hoạt động bảo thủ hơn trên chuỗi mượt mà ARIMA dự báo khá tốt (như GPT-2 12 giờ), làm tăng tỷ lệ GPU chưa sử dụng."
 )
 
-render_section("5.2", "Bảng kiểm toán tự động 14 tệp dữ liệu thực nghiệm gốc")
+# --- 09 / SUMMARY OF 3 IMPROVEMENTS (Slide 39 style) ---
+render_section("09 / TỔNG HỢP CẢI TIẾN", "Tổng hợp kết quả 3 hướng cải tiến của nhóm")
+
+g3_gain = "N/A"
+if m12h:
+    gp = m12h["results"]["gpt-6.7b"]["ParcaeGuard"]["mean_goodput"]
+    pp = m12h["results"]["gpt-6.7b"]["Parcae-Proactive"]["mean_goodput"]
+    rc_p = m12h["results"]["gpt-6.7b"]["Parcae-Proactive"]["breakdown_pct"]["reconfig"]
+    rc_g = m12h["results"]["gpt-6.7b"]["ParcaeGuard"]["breakdown_pct"]["reconfig"]
+    g3_gain = f"GPT-3 12h: +{100.0 * (gp - pp) / pp:.1f}% ({gp:,.0f} vs {pp:,.0f} tok/s); reconfig {rc_p:.1f}% → {rc_g:.1f}%"
+
+hier_sum = "Giảm mạnh nghẽn đồng bộ Ring-AllReduce so với mạng phẳng 10 Gb/s"
+if hier:
+    bert_ha = next((r for r in hier["rows"] if r["model"] == "BERT-Large" and r["trace"] == "HA_DP" and r["policy"] == "Parcae-Proactive"), None)
+    gpt_ha = next((r for r in hier["rows"] if r["model"] == "GPT-2 (1.5B)" and r["trace"] == "HA_DP" and r["policy"] == "Parcae-Proactive"), None)
+    if bert_ha and gpt_ha:
+        hier_sum = (
+            f"BERT-Large HA_DP: lệch vs Vĩ mô {bert_ha['diff_flat_pct']:.1f}% → {bert_ha['diff_hier_pct']:.1f}%; "
+            f"GPT-2 HA_DP đạt {gpt_ha['diff_hier_pct']:+.1f}% so với p3.2xlarge"
+        )
+
+el_sum = "Giữ bất biến Global Batch = 128"
+if elastic:
+    acc_no = elastic["runs"]["Parcae-NoAccum"]["final_accuracy_pct"]
+    acc_el = elastic["runs"]["Parcae-ElasticAccum"]["final_accuracy_pct"]
+    l1_no = elastic["l1_loss_vs_ondemand"]["Parcae-NoAccum"]
+    l1_el = elastic["l1_loss_vs_ondemand"]["Parcae-ElasticAccum"]
+    el_sum = f"Global Batch = 128 bất biến; Acc {acc_no:.1f}% → {acc_el:.1f}%; L1 Loss {l1_no:.5f} → {l1_el:.5f}"
+
+render_styled_table(
+    ["Hướng cải tiến", "Vấn đề giải quyết", "Kết quả chính đã đo"],
+    [
+        ["<strong>1. ParcaeGuard</strong><br>(Trang 2 · Mục 2.5)", "ARIMA dự báo sai nhịp khi biến động gắt hoặc mô hình chuyển đổi nặng", g3_gain],
+        ["<strong>2. Mạng 2 tầng NVLink</strong><br>(Trang 3 · Mục 3.4)", "Giả định mạng phẳng 10 Gb/s chưa phản ánh cụm máy chủ 4 GPU/nút", hier_sum],
+        ["<strong>3. Elastic Grad Accum</strong><br>(Trang 4 · Mục 4.2)", "Co nhánh D = 2 → D = 1 làm tụt một nửa Global Batch Size (128 → 64)", el_sum],
+    ],
+    align=["left", "left", "left"],
+)
+render_takeaway("Ba cải tiến xử lý xuyên suốt ba tầng: lập lịch vĩ mô (ParcaeGuard), mô hình mạng vi mô (NVLink 2 tầng) và tính đúng đắn tối ưu hóa (Elastic Gradient Accumulation).", tone="green")
+
+# --- 10 / CONCLUSION & AUDIT (Slide 40 style) ---
+render_section("10 / KẾT LUẬN & THẢO LUẬN", "Tổng kết đóng góp và kiểm toán độc lập")
+render_numbered_rows(
+    [
+        ("1", "<b>Tái cấu hình trực tiếp theo Liveput</b> tránh được rollback nặng của Varuna và không phải gánh 18%–20% tính toán dư thừa cố định như Bamboo."),
+        ("2", "Trên các đoạn dấu vết <b>AWS 1 giờ, 6 giờ và 12 giờ</b>, Parcae đạt chi phí mỗi 1M đơn vị thấp và ổn định với <b>0 rollback</b>; lợi thế càng rõ khi số máy giảm sâu dưới ngưỡng <i>P</i> của Bamboo."),
+        ("3", "<b>Kiểm chứng hai tầng + thực nghiệm phân tán:</b> Bộ giải SimPy khớp công thức giải tích 1F1B (sai số &lt; 3 × 10⁻¹⁵); nguyên mẫu PyTorch Gloo xác nhận bảo toàn Global Batch Size = 128."),
+        ("4", "<b>Thông điệp cốt lõi:</b> Trên hạ tầng Spot GPU biến động, tối ưu <i>tốc độ sống sót kỳ vọng (Liveput)</i> và kiểm soát rủi ro dự báo quan trọng không kém tối ưu tốc độ tĩnh."),
+    ]
+)
 
 if not MANIFEST_PATH.exists():
     st.warning("Chưa tìm thấy tệp `results/audit_manifest.json`. Hãy chạy `python tests/audit_all_results.py`.")
@@ -68,38 +122,65 @@ else:
 
     render_metrics(
         [
-            ("Tệp kết quả đạt chuẩn", f"{manifest['total_passed']} / {manifest['total_expected']}", "Kiểm tra hữu hạn, không NaN / Inf"),
-            ("Kiểm thử đơn vị & tích hợp", "18 kiểm thử", "17 cốt lõi + 1 PyTorch Gloo (khi có torch)"),
+            ("Tệp kết quả đạt chuẩn", f"{manifest['total_passed']} / {manifest['total_expected']}", "Hữu hạn, không NaN / Inf"),
+            ("Kiểm thử tự động", "18 kiểm thử", "17 cốt lõi + 1 PyTorch Gloo (CI)"),
             ("Dung lượng kho kết quả", f"{total_bytes / 1024:.1f} KB", "Thư mục results/raw/"),
-            ("Trạng thái kiểm chứng CI", "Đạt 100%" if all_ok else "Cần kiểm tra", "GitHub Actions tự động xác nhận"),
+            ("Trạng thái kiểm chứng", "Đạt 100%" if all_ok else "Cần kiểm tra", "GitHub Actions CI xanh"),
         ]
     )
 
-    render_note(
-        "<b>Các bất biến vật lý và toán học được kiểm tra tự động:</b> "
-        "(1) Bảo toàn tổng thời gian <i>GPU-seconds</i> trên mọi lượt chạy vĩ mô (sai lệch ≤ 10⁻⁴); "
-        "(2) Khớp công thức giải tích đường tới hạn <code>1F1B</code> của SimPy (sai số tương đối &lt; 10⁻⁹); "
-        "(3) Tổng tỷ lệ phân rã thời gian trên biểu đồ Gantt 120 giây bằng 100%; "
-        "(4) Tính nhân quả nghiêm ngặt của <code>ParcaeGuard</code> và bất biến <code>Global Batch Size = 128</code> trên PyTorch Gloo."
-    )
+    with st.expander("Xem chi tiết bảng kiểm toán 14 tệp dữ liệu gốc (results/raw/)"):
+        audit_rows = [
+            [
+                f"<code>{fname}</code>",
+                "<strong style='color:#2f7d24;'>Đạt (PASS)</strong>" if rep["status"] == "PASS" else rep["status"],
+                f"{rep.get('size_bytes', 0):,} B",
+                ", ".join(rep.get("errors", [])) or "Không có",
+            ]
+            for fname, rep in manifest["files"].items()
+        ]
+        render_styled_table(
+            ["Tệp dữ liệu gốc (results/raw/)", "Trạng thái", "Dung lượng", "Ghi chú lỗi"],
+            audit_rows,
+            align=["left", "center", "right", "left"],
+        )
 
-    rows = [
-        {
-            "Tệp dữ liệu gốc (results/raw/)": fname,
-            "Kết quả kiểm toán": "Đạt (PASS)" if rep["status"] == "PASS" else rep["status"],
-            "Dung lượng (bytes)": rep.get("size_bytes", 0),
-            "Ghi chú lỗi": ", ".join(rep.get("errors", [])) or "Không có",
-        }
-        for fname, rep in manifest["files"].items()
+render_takeaway("Q&A — Cảm ơn thầy/cô và các bạn đã lắng nghe.", tone="blue")
+render_source("Duan et al., Parcae (USENIX NSDI '24); kho mã kiểm chứng hongphuc-git/parcae-platform.")
+
+# --- APPENDIX: ANTICIPATED Q&A (Slide 42 style) ---
+render_section("PHỤ LỤC", "Câu hỏi dự phòng")
+
+l1_note = "đường cơ sở giữ nguyên hiện trạng có sai số L1 thấp hơn nhẹ so với ARIMA(1,1,0)"
+if pred_eval:
+    ca = pred_eval["l1_errors"].get("CurrentAvailable", {})
+    ar = pred_eval["l1_errors"].get("ARIMA", {})
+    if ca and ar:
+        l1_note = (
+            f"<code>CurrentAvailable</code> đạt L1 = <b>{ca['2']['mean_l1']:.3f} / {ca['6']['mean_l1']:.3f} / {ca['12']['mean_l1']:.3f}</b> GPU, "
+            f"thấp hơn nhẹ so với <code>ARIMA</code> (<b>{ar['2']['mean_l1']:.3f} / {ar['6']['mean_l1']:.3f} / {ar['12']['mean_l1']:.3f}</b> GPU) ở tầm nhìn 2 / 6 / 12 phút"
+        )
+
+render_qa_cards(
+    [
+        (
+            "Câu 1: Liveput khác Throughput ở điểm nào và V là gì?",
+            "<b>Throughput</b> là tốc độ khi cụm không mất máy nào. <b>Liveput = E<sub>v⃗~V</sub>[q(D<sub>v⃗</sub>, P<sub>v⃗</sub>)]</b> là tốc độ trung bình mà các nhánh còn nguyên vẹn giữ được khi có nguy cơ thu hồi. Trong đó <b>v⃗</b> là một tình huống cụ thể GPU nào sống/mất, còn <b>V</b> là phân bố xác suất của các tình huống đó (được ước lượng bằng lấy mẫu Monte Carlo từ dự báo của ARIMA).",
+        ),
+        (
+            "Câu 2: Bộ mô phỏng có thực sự huấn luyện GPT-2 / GPT-3 không?",
+            "Không. Từ hồ sơ mô hình (<code>ModelSpec</code>), bộ mô phỏng chỉ trích xuất <b>bảng thông lượng thực nghiệm V100 q(D, P)</b>, số khối lớp, tổng số tham số và chi phí khởi tạo/rendezvous để tính thời gian chuyển cấu hình <i>h<sub>t</sub></i>. Phần huấn luyện cập nhật trọng số thật được kiểm chứng riêng trên 6 tiến trình PyTorch CPU Gloo với mạng MLP 3 tầng (Trang 4).",
+        ),
+        (
+            "Câu 3: Tại sao không dùng ARIMA trực tiếp mà phải thêm ParcaeGuard?",
+            f"Trên toàn chuỗi 708 phút AWS p3trace, {l1_note}. Ở các chế độ biến động nhiễu gắt (<code>IID_30p</code>, <code>DIURNAL_WAVE</code>), dự báo sai nhịp khiến Parcae-Proactive tụt dưới Parcae-Reactive. <b>ParcaeGuard</b> theo dõi sai số EWMA trực tuyến để chỉ bật chế độ chủ động khi ARIMA thực sự dự báo tốt hơn persistence.",
+        ),
+        (
+            "Câu 4: Vì sao Bamboo đôi khi bị sụt về 0 hoàn toàn?",
+            "Bamboo duy trì độ sâu pipeline cố định <i>P</i> (ví dụ GPT-3 6.7B đặt <code>P = 23</code>) và tính dư 18%–20% để chịu lỗi từng máy. Khi số Spot GPU khả dụng tụt xuống dưới <i>P</i> (như ở đoạn dấu vết <code>LA_SP</code> có trung bình 14,6 GPU), Bamboo không thể lập nổi dù chỉ 1 nhánh nên bị đình trệ về 0.",
+        ),
     ]
-    st.dataframe(
-        pd.DataFrame(rows),
-        width="stretch",
-        hide_index=True,
-        column_config={
-            "Dung lượng (bytes)": st.column_config.NumberColumn(format="%d"),
-        },
-    )
+)
 
 st.divider()
-render_page_nav("app.py", label="← Quay về Phần 1: Trang mở đầu & Mô phỏng tương tác 32 GPU")
+render_page_nav("app.py", label="← Quay về Trang 1: Bìa, Mục lục 10 phần & Mô phỏng tương tác 32 GPU")
