@@ -145,7 +145,7 @@ render_takeaway("Cốt lõi của Parcae: chủ động chọn cấu hình bền
 render_section("02 / ĐỘNG LỰC · LIVEPUT", "Chỉ tiêu Liveput: Vì sao tốc độ tĩnh cao nhất chưa hẳn bền vững nhất?")
 
 render_formula_banner(
-    "Liveput(D, P, V)  =  E<sub>v⃗ ~ V</sub> [ q(D<sub>v⃗</sub>, P<sub>v⃗</sub>) ]",
+    'Liveput(D, P, V)  =  E<sub><span class="math-vec">v</span> ~ V</sub> [ q(D<sub><span class="math-vec">v</span></sub>, P<sub><span class="math-vec">v</span></sub>) ]',
     "Kỳ vọng thông lượng mà các nhánh pipeline còn nguyên vẹn giữ được dưới phân bố thu hồi V",
 )
 
@@ -168,9 +168,9 @@ with c_eq:
     render_note(
         "<b>Giải thích ký hiệu:</b><br>"
         "• <b>(D, P):</b> <i>D</i> nhánh dữ liệu × <i>P</i> tầng pipeline.<br>"
-        "• <b>v⃗:</b> Một tình huống cụ thể GPU nào còn sống / bị thu hồi.<br>"
+        '• <b><span class="math-vec">v</span>:</b> Một tình huống cụ thể GPU nào còn sống / bị thu hồi.<br>'
         "• <b>V:</b> Phân bố xác suất của các tình huống thu hồi.<br>"
-        "• <b>q(D<sub>v⃗</sub>, P<sub>v⃗</sub>):</b> Thông lượng các nhánh còn nguyên vẹn."
+        '• <b>q(D<sub><span class="math-vec">v</span></sub>, P<sub><span class="math-vec">v</span></sub>):</b> Thông lượng các nhánh còn nguyên vẹn.'
     )
     render_note(
         "<b>Ví dụ 6 GPU (Hình 3 bài báo gốc):</b><br>"
@@ -246,7 +246,7 @@ st.markdown(
             <div class="arch-tag">Bước 2 · Transition Estimator</div>
             <div class="arch-name">Monte Carlo & P2P 3 cấp</div>
             <div class="arch-desc">
-                Lấy mẫu tổ hợp vị trí mất máy để phân loại cấp di chuyển (<i>Intra-stage</i>, <i>Inter-stage P2P</i>, <i>Chia lại tầng</i> hoặc <i>ParcaePS</i>), ước lượng <i>p̂</i> và chi phí <i>ĉ</i>.
+                Lấy mẫu tổ hợp vị trí mất máy để phân loại cấp di chuyển (<i>Intra-stage</i>, <i>Inter-stage P2P</i>, <i>Chia lại tầng</i> hoặc <i>ParcaePS</i>), ước lượng <span class="math-hat">p</span> và chi phí <span class="math-hat">c</span>.
             </div>
         </div>
         <div class="arch-arrow">→</div>
@@ -262,8 +262,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 render_formula_banner(
-    "G<sub>i</sub>(a, b) = q(b) · max(0, T·p̂<sub>a→b</sub> − c̃<sub>a→b</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; F<sub>i</sub>(b) = max<sub>a</sub> [ F<sub>i−1</sub>(a) + G<sub>i</sub>(a, b) ]",
-    "T = 60s · Nếu chi phí chuyển đổi c̃ vượt quá T·p̂, phần thời gian dư sẽ cộng dồn sang khoảng 60s kế tiếp",
+    'G<sub>i</sub>(a, b) = q(b) · max(0, T·<span class="math-hat">p</span><sub>a→b</sub> − <span class="math-tilde">c</span><sub>a→b</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; F<sub>i</sub>(b) = max<sub>a</sub> [ F<sub>i−1</sub>(a) + G<sub>i</sub>(a, b) ]',
+    'T = 60s · Nếu chi phí chuyển đổi <span class="math-tilde">c</span> vượt quá T·<span class="math-hat">p</span>, phần thời gian dư sẽ cộng dồn sang khoảng 60s kế tiếp',
 )
 render_source("Cài đặt trong simulator/optimizer.py (TransitionModel & LiveputOptimizer) và simulator/predictor.py.")
 

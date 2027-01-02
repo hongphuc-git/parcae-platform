@@ -165,7 +165,7 @@ render_qa_cards(
     [
         (
             "Câu 1: Liveput khác Throughput ở điểm nào và V là gì?",
-            "<b>Throughput</b> là tốc độ khi cụm không mất máy nào. <b>Liveput = E<sub>v⃗~V</sub>[q(D<sub>v⃗</sub>, P<sub>v⃗</sub>)]</b> là tốc độ trung bình mà các nhánh còn nguyên vẹn giữ được khi có nguy cơ thu hồi. Trong đó <b>v⃗</b> là một tình huống cụ thể GPU nào sống/mất, còn <b>V</b> là phân bố xác suất của các tình huống đó (được ước lượng bằng lấy mẫu Monte Carlo từ dự báo của ARIMA).",
+            '<b>Throughput</b> là tốc độ khi cụm không mất máy nào. <b>Liveput = E<sub><span class="math-vec">v</span>~V</sub>[q(D<sub><span class="math-vec">v</span></sub>, P<sub><span class="math-vec">v</span></sub>)]</b> là tốc độ trung bình mà các nhánh còn nguyên vẹn giữ được khi có nguy cơ thu hồi. Trong đó <b><span class="math-vec">v</span></b> là một tình huống cụ thể GPU nào sống/mất, còn <b>V</b> là phân bố xác suất của các tình huống đó (được ước lượng bằng lấy mẫu Monte Carlo từ dự báo của ARIMA).',
         ),
         (
             "Câu 2: Bộ mô phỏng có thực sự huấn luyện GPT-2 / GPT-3 không?",

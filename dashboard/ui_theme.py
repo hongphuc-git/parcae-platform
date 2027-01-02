@@ -439,6 +439,47 @@ label[data-testid="stWidgetLabel"] p {
     color: rgba(255, 255, 255, 0.9);
     margin-top: 0.3rem;
 }
+/* Font-independent mathematical accents (avoids missing Unicode combining-mark boxes on Windows) */
+.math-vec, .math-hat, .math-tilde {
+    position: relative;
+    display: inline-block;
+    font-style: italic;
+    padding-top: 0.14em;
+    line-height: 1.0;
+}
+.math-vec::before {
+    content: "→";
+    position: absolute;
+    top: -0.46em;
+    left: 50%;
+    transform: translateX(-46%) scaleX(0.88);
+    font-style: normal;
+    font-size: 0.62em;
+    font-weight: 700;
+    line-height: 1;
+}
+.math-hat::before {
+    content: "^";
+    position: absolute;
+    top: -0.46em;
+    left: 50%;
+    transform: translateX(-50%);
+    font-style: normal;
+    font-size: 0.72em;
+    font-weight: 700;
+    line-height: 1;
+}
+.math-tilde::before {
+    content: "~";
+    position: absolute;
+    top: -0.48em;
+    left: 50%;
+    transform: translateX(-50%);
+    font-style: normal;
+    font-size: 0.72em;
+    font-weight: 700;
+    line-height: 1;
+}
 
 /* ---- TAKEAWAY CALLOUT BAR (Bottom pill bar on Slides 4, 5, 7, 8, 9, 12, 16-23, 34, 38-40) ---- */
 .uet-takeaway {
