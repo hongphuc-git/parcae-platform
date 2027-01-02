@@ -36,7 +36,7 @@ from ui_theme import (
     style_plotly,
 )
 
-setup_page("Parcae — Mô phỏng và Kiểm chứng (UET.CN3126)")
+setup_page("Parcae — Mô phỏng và Kiểm chứng")
 
 MANIFEST_PATH = ROOT / "results" / "audit_manifest.json"
 
@@ -48,7 +48,7 @@ def load_json(path: Path):
 
 
 render_header(
-    "ĐẠI HỌC QUỐC GIA HÀ NỘI · TRƯỜNG ĐẠI HỌC CÔNG NGHỆ · HỌC PHẦN UET.CN3126",
+    "ĐẠI HỌC QUỐC GIA HÀ NỘI · TRƯỜNG ĐẠI HỌC CÔNG NGHỆ",
     "Mô phỏng và Kiểm chứng Hệ thống Lập lịch Huấn luyện Học sâu Parcae trên Spot GPU",
     "Phân tích cơ chế tối ưu hóa Liveput (USENIX NSDI '24), mô phỏng hai mức (Vĩ mô 32 GPU & Vi mô SimPy 1F1B) và thực nghiệm kiểm chứng PyTorch phân tán.",
 )
